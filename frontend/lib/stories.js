@@ -16,6 +16,18 @@ const STORIES = [
     captions: '/video/vanshika-review.vtt',
     seconds: 17,
   },
+  {
+    id: 'bhumika',
+    name: 'Bhumika',
+    programme: 'AI/ML Engineer Internship (3 months)',
+    programmeUrl: '/internship/programs/ai-ml-engineer',
+    built: 'An AI chatbot using an LLM API',
+    quote: 'I went from beginner to building my own AI chatbot.',
+    video: '/video/bhumika-review.mp4',
+    poster: '/video/bhumika-review-poster.jpg',
+    captions: '/video/bhumika-review.vtt',
+    seconds: 23,
+  },
 ];
 
 module.exports = { STORIES };

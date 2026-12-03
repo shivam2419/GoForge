@@ -2300,7 +2300,13 @@ main:has(.tr-hero) .tr-fold-body > section { padding: 8px 0 18px; }
 .ss-built span { display: inline-block; margin-right: 8px; padding: 2px 8px; border-radius: 999px; background: #F0ECE3; color: #141C30; font-size: 11.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
 .ss-verify { margin-top: auto; display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; min-height: 32px; font-size: 13.5px; font-weight: 700; color: #141C30; text-decoration: none; border-bottom: 1px solid #CAA465; }
 .ss-verify .icon { width: 15px; height: 15px; }
+/* two or more stories: heading on top, equal cards side by side */
+.ss-multi { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "grid" "actions"; gap: 18px; }
+.ss-multi .ss-head { align-self: start; }
+.ss-multi .ss-head .section-intro { max-width: 62ch; }
+.ss-multi .ss-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (max-width: 900px) {
+  .ss-multi .ss-grid { grid-template-columns: minmax(0, 1fr); }
   .ss-layout { grid-template-columns: 1fr; grid-template-areas: "head" "grid" "actions"; gap: 16px; }
   .ss-head { align-self: start; }
   .ss-head .section-intro { margin-top: 10px; }
@@ -2316,3 +2322,4 @@ main:has(.tr-hero) .tr-fold-body > section { padding: 8px 0 18px; }
   .ss-actions .btn { flex: none; width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { .ss-card, .ss-play-ic { transition: none; } .ss-play:hover .ss-play-ic { transform: none; } }
+.ss-prog a { text-decoration: underline; text-decoration-color: #CAA465; text-underline-offset: 2px; }

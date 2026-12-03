@@ -2,7 +2,7 @@
 <% const list = (locals.limit ? STORIES.slice(0, locals.limit) : STORIES); const sid = locals.id || 'student-stories'; %>
 <% if (list.length) { %>
 <section class="section section-tight ss-section<%= locals.alt ? ' section-alt' : '' %>" id="<%= sid %>" aria-labelledby="<%= sid %>-h">
-  <div class="wrap ss-layout">
+  <div class="wrap ss-layout<%= list.length > 1 ? ' ss-multi' : '' %>">
     <div class="ss-head">
       <p class="eyebrow" data-reveal>Student stories</p>
       <h2 id="<%= sid %>-h" class="h2" data-reveal>In their own words, <em>from our students.</em></h2>
