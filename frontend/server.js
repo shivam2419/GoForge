@@ -13,6 +13,7 @@ const { db, DATA_DIR, ready, loadSettings, getSettings, saveSettings, getFile, s
 const { TECH_STACK, SERVICES, CONTACT_SERVICES, TRACKS, TRACK_DETAILS, SIMILAR_ROLE, PROCESS, STATUSES, BRAND, WHY_SMALL, FAQ, OFFERS, CAREER_TRACKS, CAREER_TRACK_OPTIONS, TRACK_RANGE, careerTrackLabel, careerTracksFrom, careerTrackOptionsFrom, visibleFaq } = require('./lib/content');
 const batch = require('./lib/batch');
 const GREVIEWS = require('./lib/reviews');
+const { STORIES } = require('./lib/stories');
 const { toolChips } = require('./lib/tools');
 const { SERVICE_PAGES, SERVICE_REDIRECTS } = require('./lib/service-pages');
 const { programmePdf } = require('./lib/pdf');
@@ -255,6 +256,7 @@ app.use(express.static(path.join(__dirname, 'public'), {
   index: false,
   setHeaders(res, file) {
     if (/\.(woff2|png|svg|ico|webp|jpg)$/.test(file)) res.setHeader('Cache-Control', 'public, max-age=2592000');
+    else if (/\.(mp4|vtt)$/.test(file)) res.setHeader('Cache-Control', 'public, max-age=2592000');
     else if (/\.(css|js)$/.test(file)) res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
   }
 }));
@@ -275,7 +277,7 @@ app.use(async (req, res, next) => {
     offer, now, inr: batch.inr, SEAT_CAP: bv.SEAT_CAP, SEATS: bv.SEATS, REGISTRATION: bv.REGISTRATION, REFERRAL: batch.REFERRAL, WEBINAR: batch.WEBINAR_PUBLIC, showAnn: offer.webinar && req.path !== '/counselling' && req.path !== '/webinar',
     BATCH_LABEL: bv.BATCH_LABEL, BATCH_STARTS: bv.BATCH_STARTS, BATCH_STARTS_FULL: bv.BATCH_STARTS_FULL, BATCH_STARTS_SHORT: bv.BATCH_STARTS_SHORT, BATCH_SUMMARY: bv.BATCH_SUMMARY, SCHEDULE_NOTE: bv.SCHEDULE_NOTE, NEXT_AFTER: batch.NEXT_AFTER, BATCHES: bv.BATCHES, BATCH_PROMISES: batch.BATCH_PROMISES, BATCH_PREFS: bv.BATCH_PREFS,
     COUNSEL_INTERESTS: counselInterests(offer, bv.BATCH_LABEL), upcomingRows: rows => batch.upcomingRows(rows, now), TIMELINE: bv.TIMELINE, toolChips,
-    PROGRAMS, TRACKS, MODES, SOURCES, GREVIEWS,
+    PROGRAMS, TRACKS, MODES, SOURCES, GREVIEWS, STORIES,
     s, BRAND, SERVICES, SERVICE_PAGES, TRACK_DETAILS, SIMILAR_ROLE, PROCESS, STATUSES, CONTACT_SERVICES,
     CAREER_TRACKS: tracks, CAREER_TRACK_OPTIONS: trackOptions, TRACK_RANGE, careerTrackLabel,
     WHY_SMALL, FAQ: faqList, OFFERS, TECH_STACK, COUNSEL_TIMES: ['Morning (10 AM to 1 PM)', 'Afternoon (1 PM to 4 PM)', 'Evening (4 PM to 6:30 PM)', 'Any time'],

@@ -1,0 +1,38 @@
+<%# Student video stories. Data: lib/stories.js. Params: alt (bool, alternate background), limit (number), id (string). %>
+<% const list = (locals.limit ? STORIES.slice(0, locals.limit) : STORIES); const sid = locals.id || 'student-stories'; %>
+<% if (list.length) { %>
+<section class="section section-tight ss-section<%= locals.alt ? ' section-alt' : '' %>" id="<%= sid %>" aria-labelledby="<%= sid %>-h">
+  <div class="wrap ss-layout">
+    <div class="ss-head">
+      <p class="eyebrow" data-reveal>Student stories</p>
+      <h2 id="<%= sid %>-h" class="h2" data-reveal>In their own words, <em>from our students.</em></h2>
+      <p class="section-intro" data-reveal>Short videos from students of our training and internship programmes. Every GoForge certificate can be checked online.</p>
+    </div>
+    <ul class="ss-grid" data-reveal-group>
+      <% list.forEach(st => { %>
+      <li class="ss-card" data-reveal>
+        <div class="ss-media">
+          <video class="ss-video" controls playsinline preload="none" poster="<%= st.poster %>" width="478" height="850" aria-label="<%= st.name %>: student video story">
+            <source src="<%= st.video %>" type="video/mp4">
+            <% if (st.captions) { %><track kind="captions" src="<%= st.captions %>" srclang="en" label="English"><% } %>
+          </video>
+          <button class="ss-play" type="button" aria-label="Play <%= st.name %>&rsquo;s video" hidden><span class="ss-play-ic" aria-hidden="true">&#9654;</span><span class="ss-dur"><%= st.seconds %> sec</span></button>
+        </div>
+        <div class="ss-body">
+          <p class="ss-who"><strong><%= st.name %></strong>
+            <span class="ss-prog"><% if (st.programmeUrl) { %><a href="<%= st.programmeUrl %>"><%= st.programme %></a><% } else { %><%= st.programme %><% } %></span>
+          </p>
+          <blockquote class="ss-quote"><p>&ldquo;<%= st.quote %>&rdquo;</p></blockquote>
+          <% if (st.built) { %><p class="ss-built"><span>Built</span><%= st.built %></p><% } %>
+          <a class="ss-verify" href="/verify"><%- include('icon', { name: 'shield' }) %>Verify certificate</a>
+        </div>
+      </li>
+      <% }) %>
+    </ul>
+    <div class="ss-actions" data-reveal>
+      <a class="btn btn-gold btn-sm" href="/counselling">Talk to a counsellor <%- include('icon', { name: 'arrow' }) %></a>
+      <a class="btn btn-ghost btn-sm" href="/verify"><%- include('icon', { name: 'shield' }) %>Verify a certificate</a>
+    </div>
+  </div>
+</section>
+<% } %>

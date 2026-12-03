@@ -2269,3 +2269,50 @@ main:has(.tr-hero) .tr-fold-body > section { padding: 8px 0 18px; }
 .post-body ul { padding-left: 20px; }
 .post-code { margin: 10px 0; padding: 14px 16px; background: var(--ink); color: var(--paper); border-radius: var(--radius-sm); overflow-x: auto; font-size: 13.5px; line-height: 1.6; }
 .post-code code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre; }
+
+/* ---------- Student stories (video cards) ---------- */
+.ss-layout { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); grid-template-areas: "head grid" "actions grid"; gap: 20px 40px; align-items: start; }
+.ss-head { grid-area: head; align-self: end; }
+.ss-head .h2 { margin: 0; }
+.ss-head .section-intro { margin-top: 14px; }
+.ss-grid { grid-area: grid; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 16px; }
+.ss-actions { grid-area: actions; align-self: start; display: flex; flex-wrap: wrap; gap: 8px; }
+.ss-actions .icon { width: 16px; height: 16px; margin-right: 6px; }
+.ss-actions .btn-gold .icon { margin: 0 0 0 6px; }
+.ss-card { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 18px; align-items: start; padding: 14px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: #fff; transition: border-color .3s, box-shadow .3s; }
+.ss-card:hover { border-color: rgba(202, 164, 101, .6); box-shadow: 0 8px 22px -16px rgba(20, 28, 48, .35); }
+.ss-media { position: relative; aspect-ratio: 9 / 16; border-radius: 10px; overflow: hidden; background: #141C30; }
+.ss-video { display: block; width: 100%; height: 100%; object-fit: cover; background: #141C30; }
+.ss-play { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; border: 0; padding: 0; cursor: pointer; color: #fff; background: linear-gradient(180deg, rgba(20, 28, 48, 0) 45%, rgba(20, 28, 48, .55)); }
+.ss-play[hidden] { display: none; }
+.ss-play-ic { display: grid; place-items: center; width: 50px; height: 50px; padding-left: 4px; border-radius: 50%; background: #CAA465; color: #141C30; font-size: 17px; box-shadow: 0 8px 20px -8px rgba(0, 0, 0, .6); transition: transform .25s var(--ease, ease); }
+.ss-play:hover .ss-play-ic, .ss-play:focus-visible .ss-play-ic { transform: scale(1.08); }
+.ss-play:focus-visible { outline: 3px solid #CAA465; outline-offset: -3px; }
+.ss-dur { font-size: 12px; font-weight: 700; letter-spacing: .02em; text-shadow: 0 1px 4px rgba(0, 0, 0, .6); }
+.ss-body { align-self: stretch; display: flex; flex-direction: column; gap: 12px; padding: 4px 0; min-width: 0; }
+.ss-who { margin: 0; display: flex; flex-direction: column; line-height: 1.3; }
+.ss-who strong { font-size: 18px; color: #141C30; }
+.ss-prog { font-size: 13.5px; color: rgba(20, 28, 48, .7); }
+.ss-prog a { color: inherit; }
+.ss-quote { margin: 0; padding-left: 12px; border-left: 2px solid #CAA465; }
+.ss-quote p { margin: 0; font-size: 16.5px; line-height: 1.5; color: #141C30; font-weight: 600; }
+.ss-built { margin: 0; font-size: 13.5px; line-height: 1.45; color: rgba(20, 28, 48, .8); }
+.ss-built span { display: inline-block; margin-right: 8px; padding: 2px 8px; border-radius: 999px; background: #F0ECE3; color: #141C30; font-size: 11.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.ss-verify { margin-top: auto; display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; min-height: 32px; font-size: 13.5px; font-weight: 700; color: #141C30; text-decoration: none; border-bottom: 1px solid #CAA465; }
+.ss-verify .icon { width: 15px; height: 15px; }
+@media (max-width: 900px) {
+  .ss-layout { grid-template-columns: 1fr; grid-template-areas: "head" "grid" "actions"; gap: 16px; }
+  .ss-head { align-self: start; }
+  .ss-head .section-intro { margin-top: 10px; }
+  .ss-actions .btn { flex: 1 1 200px; justify-content: center; }
+}
+@media (max-width: 560px) {
+  .ss-grid { gap: 12px; }
+  .ss-card { grid-template-columns: 120px minmax(0, 1fr); gap: 14px; padding: 12px; }
+  .ss-play-ic { width: 40px; height: 40px; font-size: 14px; }
+  .ss-who strong { font-size: 16.5px; }
+  .ss-quote p { font-size: 15px; }
+  .ss-actions { flex-direction: column; }
+  .ss-actions .btn { flex: none; width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .ss-card, .ss-play-ic { transition: none; } .ss-play:hover .ss-play-ic { transform: none; } }

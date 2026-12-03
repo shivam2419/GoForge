@@ -1,0 +1,21 @@
+// Student video stories shown in the "Student stories" section (views/partials/student-stories.ejs).
+// To add a story: copy the MP4 (H.264, faststart, vertical 9:16, ideally under 3 MB) and a poster JPG into public/video/,
+// then add one object below. Cards share one fixed size, so no other change is needed.
+// Use only what the student actually said: the quote must be a line from the video. No ratings, numbers or placement claims.
+// `programme` is shown as plain text. Set `programmeUrl` only when that programme has a page on the site.
+const STORIES = [
+  {
+    id: 'vanshika',
+    name: 'Vanshika',
+    programme: 'Software Developer Internship (6 months)',
+    programmeUrl: '',
+    built: 'A full-stack task tracking web app',
+    quote: 'I built a full web app from scratch and it actually works.',
+    video: '/video/vanshika-review.mp4',
+    poster: '/video/vanshika-review-poster.jpg',
+    captions: '/video/vanshika-review.vtt',
+    seconds: 17,
+  },
+];
+
+module.exports = { STORIES };

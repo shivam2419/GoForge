@@ -479,4 +479,16 @@
     var p = !doc.documentElement.classList.contains('motion-paused');
     setMotion(p); try { localStorage.setItem('gf-motion', p ? 'paused' : 'on'); } catch (_) {}
   });
+
+  /* ---------- student story videos: poster + play button, native controls once playing ---------- */
+  doc.querySelectorAll('.ss-media').forEach(function (box) {
+    var v = box.querySelector('video'), b = box.querySelector('.ss-play');
+    if (!v || !b) return;
+    v.controls = false; b.hidden = false;
+    b.addEventListener('click', function () {
+      v.controls = true; b.hidden = true;
+      var p = v.play(); if (p && p.catch) p.catch(function () { v.controls = true; });
+    });
+    v.addEventListener('ended', function () { v.controls = false; v.load(); b.hidden = false; });
+  });
 })();
