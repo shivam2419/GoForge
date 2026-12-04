@@ -2358,3 +2358,13 @@ main:has(.tr-hero) .tr-fold-body > section { padding: 8px 0 18px; }
   .sf-q { font-size: 14.5px; }
 }
 @media (prefers-reduced-motion: reduce) { .sf-card, .ss-li { transition: none; } .sf-card:hover { transform: none; } }
+
+/* four stories: keep a uniform 2x2 grid on desktop (4-across would shrink the cards) */
+@media (min-width: 1100px) {
+  .ss-multi.ss-count-4 .ss-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .ss-multi.ss-count-4 .ss-card { grid-template-columns: 170px minmax(0, 1fr); gap: 16px; padding: 14px; }
+  .ss-multi.ss-count-4 .ss-quote p { font-size: 16px; line-height: 1.5; }
+  .ss-multi.ss-count-4 .ss-who strong { font-size: 18px; }
+  .ss-multi.ss-count-4 .ss-play-ic { width: 50px; height: 50px; font-size: 17px; }
+  .ss-multi.ss-count-4 .ss-prog { font-size: 13.5px; }
+}
