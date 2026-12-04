@@ -49,10 +49,10 @@ const STORIES = [
     programmeUrl: '/internship/programs/data-analyst',
     built: 'An HR attrition analytics project using SQL and Excel',
     quote: 'I learned how to identify key patterns and uncover reasons behind employee turnover.',
-    video: '/video/lakshya-review-v1.mp4',
-    poster: '/video/lakshya-review-poster-v1.jpg',
-    captions: '/video/lakshya-review-v1.vtt',
-    seconds: 35,
+    video: '/video/lakshya-review-v2.mp4',
+    poster: '/video/lakshya-review-poster-v2.jpg',
+    captions: '/video/lakshya-review-v2.vtt',
+    seconds: 34,
   },
 ];
 
