@@ -1,9 +1,23 @@
 // Student video stories shown in the "Student stories" section (views/partials/student-stories.ejs).
 // To add a story: copy the MP4 (H.264, faststart, vertical 9:16, ideally under 3 MB) and a poster JPG into public/video/,
-// then add one object below. Cards share one fixed size, so no other change is needed.
+// then add one object below. The first entry is the lead story (shown first and in the homepage featured strip).
+// Optional: `linkedin` (student's public profile URL, shown as a small icon link), `built` or `learned` (one short pill). Cards share one fixed size, so no other change is needed.
 // Use only what the student actually said: the quote must be a line from the video. No ratings, numbers or placement claims.
 // `programme` is shown as plain text. Set `programmeUrl` only when that programme has a page on the site.
 const STORIES = [
+  {
+    id: 'ayush',
+    name: 'Ayush Raghav',
+    linkedin: 'https://www.linkedin.com/in/araghav251002',
+    programme: 'AI/ML Engineer Internship',
+    programmeUrl: '/internship/programs/ai-ml-engineer',
+    learned: 'AI, ML and databases',
+    quote: 'Through this journey I have learned various aspects of emerging technology in AI, ML and databases.',
+    video: '/video/ayush-review-v1.mp4',
+    poster: '/video/ayush-review-poster-v1.jpg',
+    captions: '/video/ayush-review-v1.vtt',
+    seconds: 22,
+  },
   {
     id: 'vanshika',
     name: 'Vanshika',

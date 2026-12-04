@@ -1,0 +1,16 @@
+<%# Compact featured story strip (lead story from lib/stories.js). Links to the full Student stories section. %>
+<% const fs = STORIES[0]; %>
+<% if (fs) { %>
+<section class="sf-strip" aria-label="Featured student story">
+  <div class="wrap">
+    <a class="sf-card" href="#student-stories" data-reveal>
+      <span class="sf-thumb" aria-hidden="true"><img src="<%= fs.poster %>" alt="" width="52" height="52" loading="lazy" decoding="async"><span class="sf-play">&#9654;</span></span>
+      <span class="sf-text">
+        <span class="sf-k">Student story &middot; <%= fs.name %>, <%= fs.programme %></span>
+        <span class="sf-q">&ldquo;<%= fs.quote %>&rdquo;</span>
+      </span>
+      <span class="sf-go">Watch the video <%- include('icon', { name: 'arrow' }) %></span>
+    </a>
+  </div>
+</section>
+<% } %>

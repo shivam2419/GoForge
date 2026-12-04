@@ -44,6 +44,8 @@
 
 <% if (stats.length) { %><%- include('partials/trust', { stats, credentials }) %><% } else { %><%- include('partials/trust-band', { credentials }) %><% } %>
 
+<%- include('partials/story-featured') %>
+
 <div class="ticker" aria-hidden="true">
   <div class="ticker-track">
     <% for (let r = 0; r < 2; r++) { %><div class="ticker-group"><% SERVICES.forEach(svc => { %><span><%= svc.name %></span><i>&#10022;</i><% }) %></div><% } %>

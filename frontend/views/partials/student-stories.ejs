@@ -19,11 +19,11 @@
           <button class="ss-play" type="button" aria-label="Play <%= st.name %>&rsquo;s video" hidden><span class="ss-play-ic" aria-hidden="true">&#9654;</span><span class="ss-dur"><%= st.seconds %> sec</span></button>
         </div>
         <div class="ss-body">
-          <p class="ss-who"><strong><%= st.name %></strong>
+          <p class="ss-who"><span class="ss-name"><strong><%= st.name %></strong><% if (st.linkedin) { %><a class="ss-li" href="<%= st.linkedin %>" target="_blank" rel="noopener" aria-label="<%= st.name %> on LinkedIn (opens in a new tab)" title="LinkedIn"><%- include('icon', { name: 'linkedin' }) %></a><% } %></span>
             <span class="ss-prog"><% if (st.programmeUrl) { %><a href="<%= st.programmeUrl %>"><%= st.programme %></a><% } else { %><%= st.programme %><% } %></span>
           </p>
           <blockquote class="ss-quote"><p>&ldquo;<%= st.quote %>&rdquo;</p></blockquote>
-          <% if (st.built) { %><p class="ss-built"><span>Built</span><%= st.built %></p><% } %>
+          <% if (st.built) { %><p class="ss-built"><span>Built</span><%= st.built %></p><% } else if (st.learned) { %><p class="ss-built"><span>Learned</span><%= st.learned %></p><% } %>
           <a class="ss-verify" href="/verify"><%- include('icon', { name: 'shield' }) %>Verify certificate</a>
         </div>
       </li>
