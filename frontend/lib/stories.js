@@ -19,6 +19,18 @@ const STORIES = [
     seconds: 22,
   },
   {
+    id: 'randeep',
+    name: 'Randeep',
+    programme: 'Software Developer Internship (6 months)',
+    programmeUrl: '',
+    built: 'A full-stack task tracking web app',
+    quote: 'Building the complete application from scratch that actually works was a complete different experience.',
+    video: '/video/randeep-review-v1.mp4',
+    poster: '/video/randeep-review-poster-v1.jpg',
+    captions: '/video/randeep-review-v1.vtt',
+    seconds: 43,
+  },
+  {
     id: 'vanshika',
     name: 'Vanshika',
     programme: 'Software Developer Internship (6 months)',

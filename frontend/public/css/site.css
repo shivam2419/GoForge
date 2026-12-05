@@ -2368,3 +2368,14 @@ main:has(.tr-hero) .tr-fold-body > section { padding: 8px 0 18px; }
   .ss-multi.ss-count-4 .ss-play-ic { width: 50px; height: 50px; font-size: 17px; }
   .ss-multi.ss-count-4 .ss-prog { font-size: 13.5px; }
 }
+
+/* Five stories: 3 + 2 on wide screens (last row centred), 2 + 2 + 1 (centred) on tablets, stacked on phones. Card size stays the same. */
+@media (min-width: 1100px) {
+  .ss-multi.ss-count-5 .ss-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .ss-multi.ss-count-5 .ss-card { grid-column: span 2; }
+  .ss-multi.ss-count-5 .ss-card:nth-child(4) { grid-column: 2 / span 2; }
+  .ss-multi.ss-count-5 .ss-card:nth-child(5) { grid-column: 4 / span 2; }
+}
+@media (min-width: 901px) and (max-width: 1099px) {
+  .ss-multi.ss-count-5 .ss-card:last-child { grid-column: 1 / -1; width: calc(50% - 8px); justify-self: center; }
+}
