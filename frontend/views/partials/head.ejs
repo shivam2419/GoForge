@@ -6,7 +6,8 @@
 <title><%= pageTitle %></title>
 <meta name="description" content="<%= pageDesc %>">
 <% if (locals.robots) { %><meta name="robots" content="<%= robots %>"><% } else if (locals.noindex) { %><meta name="robots" content="noindex, nofollow"><% } else { %><meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"><link rel="canonical" href="<%= siteUrl + canonicalPath %>"><% } %>
-<meta name="theme-color" content="#F0ECE3">
+<% if (locals.gscVerify) { %><meta name="google-site-verification" content="<%= gscVerify %>">
+<% } %><meta name="theme-color" content="#F0ECE3">
 <meta name="format-detection" content="telephone=no">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="GoForge Digital">

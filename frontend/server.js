@@ -35,6 +35,7 @@ const SITE_URL = (process.env.CANONICAL_URL || (process.env.SITE_URL || 'https:/
 const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || 'goforgedigital@gmail.com').toLowerCase();
 const SESSION_DAYS = 7;
 const BCRYPT_COST = 12;
+const GSC_VERIFY = /^[A-Za-z0-9_\-]{10,200}$/.test(process.env.GOOGLE_SITE_VERIFICATION || '') ? process.env.GOOGLE_SITE_VERIFICATION : '';
 const GA_ID = /^G-[A-Z0-9]+$/.test(process.env.GA_MEASUREMENT_ID || '') ? process.env.GA_MEASUREMENT_ID : '';
 const PLAUSIBLE_DOMAIN = (process.env.PLAUSIBLE_DOMAIN || '').replace(/[^a-z0-9.-]/gi, '');
 const PLAUSIBLE_SRC = process.env.PLAUSIBLE_SRC || 'https://plausible.io';
@@ -283,7 +284,7 @@ app.use(async (req, res, next) => {
     s, PAY: payments.view(s), BRAND, SERVICES, SERVICE_PAGES, TRACK_DETAILS, SIMILAR_ROLE, PROCESS, STATUSES, CONTACT_SERVICES,
     CAREER_TRACKS: tracks, CAREER_TRACK_OPTIONS: trackOptions, TRACK_RANGE, careerTrackLabel,
     WHY_SMALL, FAQ: faqList, OFFERS, TECH_STACK, COUNSEL_TIMES: ['Morning (10 AM to 1 PM)', 'Afternoon (1 PM to 4 PM)', 'Evening (4 PM to 6:30 PM)', 'Any time'],
-    analytics: { ga: GA_ID, plausibleDomain: PLAUSIBLE_DOMAIN, plausibleSrc: PLAUSIBLE_SRC, vercel: VERCEL_ANALYTICS },
+    gscVerify: GSC_VERIFY, analytics: { ga: GA_ID, plausibleDomain: PLAUSIBLE_DOMAIN, plausibleSrc: PLAUSIBLE_SRC, vercel: VERCEL_ANALYTICS },
     mapEmbed: 'https://maps.google.com/maps?q=' + encodeURIComponent(BRAND.mapQuery) + '&z=17&output=embed',
     siteUrl: SITE_URL, assetV: ASSET_V, path: req.path, year: new Date().getFullYear(),
     telHref, digits, fmtTime, errors: {}, values: {}
@@ -397,7 +398,7 @@ function orgBase(s) {
       addressRegion: BRAND.address.region,
       addressCountry: BRAND.address.country
     },
-    sameAs: [BRAND.instagram, s.linkedin_company || BRAND.linkedinCompany, BRAND.googleProfile].filter(Boolean)
+    sameAs: [BRAND.instagram, s.linkedin_company || BRAND.linkedinCompany, BRAND.googleProfile, BRAND.googleKnowledgePanel].filter(Boolean)
   };
 }
 // Home, About and Contact describe the business as a software company (ProfessionalService + LocalBusiness).
@@ -891,6 +892,7 @@ app.get('/refund', (req, res) => res.render('legal', pageMeta(req, 'Refunds',
 
 // Fee payment page: hosted Razorpay links (set in Admin > Settings > Online fee payment). See lib/payments.js.
 app.get('/pay', (req, res) => res.render('pay', {
+  bodyClass: 'page-pay',
   selected: parseInt(req.query.track, 10) || 0,
   ...pageMeta(req, 'Pay fees',
     'Pay your GoForge Digital programme fee online on Razorpay\'s secure page with UPI, cards or netbanking. Receipt by email and SMS, and a written refund policy.',
