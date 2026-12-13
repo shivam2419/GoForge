@@ -292,6 +292,31 @@ async function migrate() {
     updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now'))
   )`);
   await seed();
+  await syncCohort1Content();
+}
+
+// Cohort 1 clean-up (Dec 2026): the FAQ answers and a few settings were seeded into the database earlier, so code
+// changes alone did not reach the live site. Each update only touches a row that still holds the exact old text,
+// so anything edited in Admin is left as it is. Runs once (seed_marks key cohort1_content_v1).
+const COHORT1_FAQ_UPDATES = require('./cohort1-faq-updates');
+const COHORT1_SETTING_UPDATES = [
+  ['batch_label', 'January 2027 batch', 'Cohort 1'],
+  ['fee_note', 'All-inclusive fee: live classes, study material, projects, the internship, the training certificate and the internship letter. Paid once, no instalments.',
+    'All-inclusive fee: live classes, study material, projects and the training certificate. The internship (selected students, limited seats) is included in the Cohort 1 fee, with no stipend. Paid once, no instalments.'],
+  ['kit_intro', 'Live classes, study material, mentor-reviewed assignments, real projects, a supervised internship, and your verifiable certificates.',
+    'Live classes, study material, mentor-reviewed assignments, real projects, a supervised internship for selected students, and your verifiable certificates.']
+];
+async function syncCohort1Content() {
+  if (await db.get("SELECT 1 FROM seed_marks WHERE key = 'cohort1_content_v1'")) return;
+  const NOW = "strftime('%Y-%m-%dT%H:%M:%SZ','now')";
+  const stmts = [];
+  for (const u of COHORT1_FAQ_UPDATES) {
+    if (u.newQ) stmts.push([`UPDATE faqs SET question = ?, answer = ?, updated_at = ${NOW} WHERE question = ? AND answer = ?`, u.newQ, u.newA, u.q, u.oldA]);
+    else stmts.push([`UPDATE faqs SET answer = ?, updated_at = ${NOW} WHERE question = ? AND answer = ?`, u.newA, u.q, u.oldA]);
+  }
+  for (const [k, oldV, newV] of COHORT1_SETTING_UPDATES) stmts.push(['UPDATE settings SET value = ? WHERE key = ? AND value = ?', newV, k, oldV]);
+  stmts.push(["INSERT OR IGNORE INTO seed_marks (key, done_at) VALUES ('cohort1_content_v1', strftime('%Y-%m-%dT%H:%M:%SZ','now'))"]);
+  await db.batch(stmts);
 }
 
 // ---------- programme WhatsApp groups (only revealed after a saved application) ----------
