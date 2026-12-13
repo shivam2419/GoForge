@@ -139,7 +139,7 @@ Students pay course fees on `/pay` (also linked from every programme page, the h
 | `pay_url_default` | Used for any programme length without its own link. Seeded with the live handle `https://razorpay.me/@goforgedigital` (the student types the amount). |
 | `pay_url_3m` / `pay_url_6m` | Optional Razorpay Payment Page for that length (fixed fee, collects name, phone and programme). Preferred once created. |
 
-Only `https://` links on razorpay.me, pages.razorpay.com, rzp.io or razorpay.com are accepted. Fees shown on the page come from the same fee settings as the rest of the site (`track_3m_price`, `track_6m_price`). Logic lives in `lib/payments.js` (`npm run test:payments`). Dashboard steps and the upgrade path to Checkout.js are in `docs/payments-setup.md`; the research behind the choice is in `docs/payments-research.md`.
+Only `https://` links on razorpay.me, pages.razorpay.com, rzp.io or razorpay.com are accepted. Fees shown on the page come from the same fee settings as the rest of the site (`track_3m_price`, `track_6m_price`). Logic lives in `lib/payments.js` (`npm run test:payments`). Dashboard steps and the upgrade path to Checkout.js are in `docs/payments-setup.md`.
 
 ## Editing content
 
