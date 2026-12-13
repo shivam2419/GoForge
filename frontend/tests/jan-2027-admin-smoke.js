@@ -96,8 +96,8 @@ async function run() {
       assert.strictEqual((html.match(/class="kpi-row"/g) || []).length, 0, `No kpi-row on ${name}`);
     }
     assert(!/Fridays are (dedicated )?doubt/i.test(internHtml), 'No old Friday doubt line on /internship');
-    assert(internHtml.includes('Both schedules follow the same syllabus and fee'), 'Schedule note on /internship');
-    assert(progHtml.includes('Both schedules follow the same syllabus and fee'), 'Schedule note on programme page');
+    assert(internHtml.includes('Classes run on weekends only and follow the same syllabus and fee'), 'Schedule note on /internship');
+    assert(progHtml.includes('Classes run on weekends only and follow the same syllabus and fee'), 'Schedule note on programme page');
     assert(!verifyHtml.includes('noindex'), 'Clean /verify must not be noindex');
     assert(verifyIdHtml.includes('noindex'), '/verify?id=... must be noindex');
     assert(sitemap.includes('/verify</loc>'), '/verify must be in sitemap');
@@ -176,15 +176,13 @@ async function run() {
     fd.set('email', 'goforgedigital@gmail.com');
     fd.set('linkedin_company', 'https://www.linkedin.com/company/143989208');
     fd.set('batch_label', 'March 2027 batch');
-    fd.set('batch_starts', '5 March 2027');
+    fd.set('batch_end_date', '30 May 2027');
     fd.set('batch_first_weekend', '6 March 2027');
     fd.set('batch_deadline', '2 March 2027');
-    fd.set('batch_weekday_timing', 'Mon–Fri, 8:00–9:30 PM IST');
-    fd.set('batch_weekend_timing', 'Sat–Sun, 10:00 AM–1:00 PM IST');
+    fd.set('timing_full_stack', 'Sat and Sun, 9:00 AM to 12:00 PM IST');
+    fd.set('timing_data_science', 'Sat and Sun, 2:00 PM to 5:00 PM IST');
+    fd.set('timing_other', 'Sat and Sun, timing on the call');
     fd.set('seat_cap', '30');
-    fd.set('seats_weekday', '5');
-    fd.set('seats_weekend', '7');
-    fd.set('schedule_note', 'Custom schedule note for March batch.');
     fd.set('track_3m_label', '3-Month Fast Track');
     fd.set('track_3m_price', '2499');
     fd.set('track_6m_label', '6-Month Pro Track');
@@ -221,8 +219,8 @@ async function run() {
 
     const internAfter = await check200('/internship');
     assert(internAfter.includes('March 2027 batch'), 'Updated batch_label on /internship');
-    assert(internAfter.includes('5 March 2027'), 'Updated batch_starts on /internship');
-    assert(internAfter.includes('Custom schedule note for March batch.'), 'Updated schedule_note on /internship');
+    assert(internAfter.includes('Sat–Sun · 9:00 AM to 12:00 PM IST'), 'Updated Full Stack timing on /internship');
+    assert(!/seats? left/i.test(internAfter), 'No seats-left line on /internship');
     assert(internAfter.includes('Custom kit heading'), 'Updated kit_heading on /internship');
     assert(internAfter.includes('Custom proof heading'), 'Updated proof_heading on /internship');
     assert(internAfter.includes('₹2,499') && internAfter.includes('₹3,999') && internAfter.includes('All-inclusive fee · incl. GST'), 'Updated prices + tax_note on /internship');

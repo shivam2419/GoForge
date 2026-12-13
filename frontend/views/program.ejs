@@ -6,8 +6,8 @@
     <p class="eyebrow" data-hero-item><a class="crumb" href="/internship">Training + internship</a></p>
     <h1 class="h1 hero-title-sm"><span class="line"><span><%= p.name %></span></span> <span class="line"><span><em>Training with Internship</em></span></span></h1>
     <p class="lede" data-hero-item><%= p.summary %></p>
-<% const wkBatch = BATCHES.find(b => b.key === 'weekend'); %>
-    <p class="quick-answer" data-hero-item><strong>At a glance:</strong> live online training from our office in Sector 81, Faridabad, open to students and graduates across Delhi NCR and India.<% if (wkBatch) { %> Weekend batch: <%= wkBatch.when %>, first class <%= wkBatch.starts %>.<% } %> Every class is recorded, and every certificate has an ID you can <a href="/verify">verify online</a>.</p>
+<% const wkBatch = PROGRAM_BATCHES(p.slug)[0]; %>
+    <p class="quick-answer" data-hero-item><strong>At a glance:</strong> live online training from our office in Sector 81, Faridabad, open to students and graduates across Delhi NCR and India.<% if (wkBatch) { %> Weekend classes: <%= wkBatch.when %>, first class <%= wkBatch.starts %>.<% } %> Every class is recorded, and every certificate has an ID you can <a href="/verify">verify online</a>.</p>
     <div class="hero-actions" data-hero-item>
       <a class="btn btn-cta btn-lg" href="#apply">Apply now <%- include('partials/icon', { name: 'arrow' }) %></a>
       <a class="btn btn-ghost btn-lg" href="/counselling?program=<%= encodeURIComponent(p.name) %>" data-dialog="dlg-counsel" data-fallback-form="counsel" data-prefill-name="program" data-prefill-value="<%= p.name %>">Book a free counselling call</a>
@@ -22,7 +22,7 @@
     <dl class="facts" data-reveal-group>
       <% CAREER_TRACKS.forEach(t => { %><div data-reveal><dt><%= t.name %> &middot; <%= inr(offer.priceOf(t)) %></dt><dd><%= t.trainingMonths %> month<%= t.trainingMonths > 1 ? 's' : '' %> training + <%= t.internshipMonths %> months internship</dd></div><% }) %>
       <div data-reveal><dt>Mode</dt><dd><%= p.modeText %>, every class recorded</dd></div>
-      <div data-reveal><dt>Included</dt><dd>Projects, internship, certificate + letter</dd></div>
+      <div data-reveal><dt>Included</dt><dd>Projects and certificate; internship for selected students</dd></div>
     </dl>
   </div>
 </section>
@@ -93,7 +93,7 @@
   </div>
 </section>
 
-<% if (showBatches) { %><%- include('partials/batch-panel', { rows: upcomingRows(p.batchesList) }) %><% } %>
+<% if (showBatches) { %><%- include('partials/batch-panel', { rows: upcomingRows(p.batchesList), list: PROGRAM_BATCHES(p.slug) }) %><% } %>
 
 <% if (showFees) { %><section class="section section-alt" id="fees" aria-labelledby="price-h">
   <div class="wrap">

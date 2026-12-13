@@ -1,3 +1,2 @@
-<%# Compact seats-left text for strips and bands. Numbers come only from Admin > Settings (seats filled). %>
-<% const anyReal = BATCHES.some(b => SEATS[b.key].show); %>
-<% if (offer.registrationOpen && anyReal) { %><span class="seat-mini<%= locals.cls ? ' ' + cls : '' %>">Seats left: <% BATCHES.forEach((b, i) => { const st = SEATS[b.key]; %><%= i ? ' · ' : '' %><%= b.name.replace(/ (batch|schedule)$/i, '').toLowerCase() %> <strong><%= st.full ? 'full' : st.left %></strong><% }) %></span><% } else { %><span class="<%= locals.fallbackCls || '' %>">Only <%= SEAT_CAP %> seats per schedule</span><% } %>
+<%# Seats line for strips and bands. The 'seats left' counter is hidden; only the fixed cap is shown. %>
+<span class="<%= locals.fallbackCls || '' %>">Limited seats: <%= SEAT_CAP %> per course</span>

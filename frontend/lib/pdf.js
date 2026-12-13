@@ -21,12 +21,12 @@ function programmeContent({ settings = {}, brand, tracks = [], lengths = [], bat
     lead: 'A short summary for students and college training cells. Every training certificate and internship letter carries an ID that colleges and employers can verify online.',
     lengths,
     how: [
-      'Training is live online. The internship is supervised and follows the training.',
+      'Training is live online. The internship is supervised, follows the training, and is for selected students (limited seats).',
       'Who can apply: BTech, BCA, MCA and similar courses, and recent graduates.',
-      'Projects and internship are included in the fee.',
+      'Projects are included in the fee, and so is the internship for selected students (included in the Cohort 1 fee, no stipend).',
       open ? batch.summary + '.' : 'Next batch: dates are shared on a free counselling call.',
       ...(open ? (batch.schedules || []).map(b => b.name + ': ' + b.days + ', ' + b.time + ' (' + b.startsLabel + ').') : []),
-      ...(open ? ['Only ' + batch.seatCap + ' seats per schedule.'] : []),
+      ...(open ? ['Limited seats: up to ' + batch.seatCap + ' per course.'] : []),
       'Every class is recorded. Students can pause during college exams, or switch once to a later batch at no cost.'
     ],
     receive: [

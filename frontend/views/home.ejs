@@ -34,7 +34,7 @@
         <ul class="hb-fees" aria-label="Programmes and fees">
           <% CAREER_TRACKS.forEach(t => { %><li><strong><%= inr(offer.priceOf(t)) %></strong><span><b><%= t.name %></b> &middot; <%= mo(t.trainingMonths) %> training + <%= mo(t.internshipMonths) %> internship</span></li><% }) %>
         </ul>
-        <p class="hb-line">All-inclusive fees.<% if (offer.registrationOpen) { %> <%= BATCH_LABEL.replace(/^./, c => c.toUpperCase()) %> starts <%= BATCH_STARTS_FULL %> &middot; registration closes <%= REGISTRATION.closesFull %>.<% } %></p>
+        <p class="hb-line">All-inclusive fees.<% if (offer.registrationOpen) { %> <%= BATCH_LABEL.replace(/^./, c => c.toUpperCase()) %> starts <%= BATCH_STARTS_FULL %> &middot; 12 weekends<% if (EARLY_BIRD_OPEN) { %> &middot; early-bird until <%= EARLY_BIRD_FULL %><% } %> &middot; registration closes <%= REGISTRATION.closesFull %>.<% } %></p>
         <a class="btn btn-cta hb-btn" href="/internship#apply"><% if (offer.registrationOpen) { %>Apply for <%= BATCH_LABEL.replace(/^January/, 'Jan') %><% } else { %>Explore training + internship<% } %> <%- include('partials/icon', { name: 'arrow' }) %></a>
         <a class="hb-more" href="/internship">Programme details</a>
       </section>
@@ -178,7 +178,7 @@
     <a class="stu-card" href="/internship" data-reveal>
       <span class="audience-k">For students</span>
       <span id="stu-h" class="stu-t">Training + internship: 3 or 6 months</span>
-      <span class="stu-d"><%= inr(CAREER_TRACKS[0].price) %> (3 months) or <%= inr(CAREER_TRACKS[1].price) %> (6 months), all-inclusive. Live online training, then an internship on real projects.<% if (s.price_value_line) { %> <span class="price-value"><%= s.price_value_line %></span><% } %><% if (offer.registrationOpen) { %> <strong class="stu-hot"><%= BATCH_SUMMARY %>. Only <%= SEAT_CAP %> seats per schedule.</strong><% } %></span>
+      <span class="stu-d"><%= inr(CAREER_TRACKS[0].price) %> (3 months) or <%= inr(CAREER_TRACKS[1].price) %> (6 months), all-inclusive. Live online weekend training, with an internship on real projects for selected students.<% if (s.price_value_line) { %> <span class="price-value"><%= s.price_value_line %></span><% } %><% if (offer.registrationOpen) { %> <strong class="stu-hot"><%= BATCH_SUMMARY %>. Limited seats.</strong><% } %></span>
       <span class="stu-go">See batches <%- include('partials/icon', { name: 'arrow' }) %></span>
     </a>
   </div>

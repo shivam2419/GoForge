@@ -153,14 +153,14 @@ const CAREER_TRACKS = [
     trainingMonths: 1, internshipMonths: 2,
     bestFor: 'A semester or summer internship requirement',
     who: 'Students whose college asks for a short internship, or who want a first real project alongside college. Training for 1 month, then a 2-month internship.',
-    includes: ['1 month of live online training', '2-month supervised internship on a project', 'Training certificate + internship letter with dates and hours']
+    includes: ['1 month of live online training', '2-month supervised internship on a project (selected students, limited seats)', 'Training certificate + internship letter with dates and hours (for selected students who complete the internship)']
   },
   {
     slug: '6-month', name: '6-Month Programme', short: '6 Months', months: 6, iso: 'P6M', price: 4999,
     trainingMonths: 3, internshipMonths: 3,
     bestFor: 'Final years, graduates and 6-month requirements',
     who: 'Final-year students and graduates who want deeper training, more project time and a portfolio to show employers.',
-    includes: ['3 months of live online training', '3-month supervised internship on real projects', 'Capstone + training certificate + internship letter']
+    includes: ['3 months of live online training', '3-month supervised internship on real projects (selected students, limited seats)', 'Capstone + training certificate + internship letter (for selected students who complete the internship)']
   }
 ];
 const careerTrackLabel = t => t.name + ' (' + t.trainingMonths + ' month' + (t.trainingMonths > 1 ? 's' : '') + ' training + ' + t.internshipMonths + ' months internship)';
@@ -216,11 +216,11 @@ const FAQ = [
     items: [
       {
         q: 'What makes GoForge Digital different from other learning platforms?',
-        a: 'You learn in live online classes from working professionals, then use those skills on real studio work during a supervised internship. Every assignment is reviewed by a mentor, batches stay small, and you finish with projects you can confidently explain in an interview.'
+        a: 'You learn in live online classes from working professionals, then selected students (limited seats) use those skills on real studio work during a supervised internship, included in the Cohort 1 fee. The internship carries no stipend. Every assignment is reviewed by a mentor, batches stay small, and you finish with projects you can confidently explain in an interview.'
       },
       {
         q: 'How can I register for an internship?',
-        a: 'Start with a free 15-minute counselling call to check your goals and college rules, then pick your role, 3-Month or 6-Month Programme, and weekday or weekend schedule on the application form.',
+        a: 'Start with a free 15-minute counselling call to check your goals and college rules, then pick your role, 3-Month or 6-Month Programme, and your weekend course batch on the application form.',
         link: ['/internship#apply', 'Open the application form']
       },
       {
@@ -240,11 +240,11 @@ const FAQ = [
       },
       {
         q: 'How much does the programme cost?',
-        a: 'The fee is ₹2,999 for the 3-Month Programme and ₹4,999 for the 6-Month Programme. It is all-inclusive: live classes, study material, mentor-reviewed assignments, projects, the internship, the training certificate and the internship letter. It is a single all-inclusive upfront fee with no instalments, and nothing is charged before you have spoken with us and, if you like, attended a free demo class.', link: ['/counselling', 'Book a free counselling call'], top: true
+        a: 'The fee is ₹2,999 for the 3-Month Programme and ₹4,999 for the 6-Month Programme. It is all-inclusive: live classes, study material, mentor-reviewed assignments, projects, the training certificate and, for selected students, the internship and the internship letter. It is a single all-inclusive upfront fee with no instalments, and nothing is charged before you have spoken with us and, if you like, attended a free demo class.', link: ['/counselling', 'Book a free counselling call'], top: true
       },
       {
         q: 'What are the batch timings?',
-        a: BATCH_SUMMARY + '. Both schedules are live online. Weekday schedule: Monday to Friday, 7:30 to 9:00 PM IST, starting Fri 8 Jan 2027. Weekend schedule: Saturday and Sunday, 11:00 AM to 2:00 PM IST with a 15-minute break, first class Sat 9 Jan 2027. Each schedule is capped at 25 students. ' + SCHEDULE_NOTE, until: REGISTRATION_CLOSES, top: true
+        a: BATCH_SUMMARY + '. Classes are live online on weekends only, starting Sat 9 Jan 2027 and running 12 weekends to Sun 28 Mar 2027, with Demo Day on 28 Mar. Full Stack Web Development: Saturday and Sunday, 10:00 AM to 1:00 PM IST. Data Science: Saturday and Sunday, 3:00 PM to 6:00 PM IST. Each course batch is capped at 25 students. ' + SCHEDULE_NOTE, until: REGISTRATION_CLOSES, top: true
       },
       {
         q: 'What if I miss a class?',
@@ -256,23 +256,23 @@ const FAQ = [
       },
       {
         q: 'How big is a batch?',
-        a: 'Each schedule is capped at 25 students, so a mentor can review every assignment and project. The weekday schedule and weekend schedule each have their own 25 seats.'
+        a: 'Seats are limited: each course batch is capped at 25 students, so a mentor can review every assignment and project.'
       },
       {
         q: 'Do you offer job placement?',
-        a: 'No. We do not promise jobs or placements. What you get is live training, real projects you can show in interviews, a training certificate and an internship letter that describes the work you actually did.', top: true
+        a: 'No. We do not promise jobs or placements. What you get is live training, real projects you can show in interviews, a training certificate and, for selected students who complete the internship, a letter that describes the work you actually did.', top: true
       },
       {
         q: 'Is the programme AICTE approved?',
-        a: 'No. This is private industry training and an internship with GoForge Digital, an MSME (Udyam) registered software company. It is not an AICTE-approved course, and we do not claim it is. Your internship letter is issued by GoForge Digital. Only your college can confirm whether it accepts the internship, so please check its rules before you enrol.'
+        a: 'No. This is private industry training and an internship with GoForge Digital, an MSME (Udyam) registered software company. It is not an AICTE-approved course, and we do not claim it is. Your internship letter, for selected students who complete the internship, is issued by GoForge Digital. Only your college can confirm whether it accepts the internship, so please check its rules before you enrol.'
       },
       {
-        q: 'How does the referral offer work?',
-        a: 'Your friend gets ₹200 off, and you get ₹200 by UPI once your friend completes their first week. Your friend should write your name or phone number in the "Referred by" field when booking a call or applying.'
+        q: 'Who gets the internship?',
+        a: 'The internship is for selected students, and seats are limited. It is included in the Cohort 1 fee. It is a learning internship with no stipend, and we do not promise a job.'
       },
       {
         q: 'How does the programme work?',
-        a: 'Five steps, in this order: a free 15-minute counselling call on your goal and college rules; picking your role, 3-Month or 6-Month Programme and weekday or weekend schedule; live online training with reviewed assignments; a supervised real-project internship; and finally your training certificate and verifiable internship letter.', top: true
+        a: 'Five steps, in this order: a free 15-minute counselling call on your goal and college rules; picking your role, 3-Month or 6-Month Programme and weekend course batch; live online training with reviewed assignments; a supervised real-project internship for selected students; and finally your training certificate and, for selected students, a verifiable internship letter.', top: true
       },
       {
         q: 'Will my college accept this and what does the letter include?',

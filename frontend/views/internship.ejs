@@ -27,7 +27,7 @@
       <li data-reveal><span class="service-icon"><%- include('partials/icon', { name: 'check' }) %></span><div><h3>Reviewed assignments</h3><p>Practical tasks after each module checked by an instructor so you build real skill.</p></div></li>
       <li data-reveal><span class="service-icon"><%- include('partials/icon', { name: 'code' }) %></span><div><h3>Real projects</h3><p>Mini projects during training plus a capstone you can open and explain in interviews.</p></div></li>
       <li data-reveal><span class="service-icon"><%- include('partials/icon', { name: 'key' }) %></span><div><h3>Training certificate</h3><p>Issued when you complete the training, carrying a certificate ID anyone can <a href="/verify">verify</a>.</p></div></li>
-      <li data-reveal><span class="service-icon"><%- include('partials/icon', { name: 'user' }) %></span><div><h3>Internship offer &amp; letter</h3><p>Supervised internship work plus a signed letter naming your role, dates, hours and work.</p></div></li>
+      <li data-reveal><span class="service-icon"><%- include('partials/icon', { name: 'user' }) %></span><div><h3>Internship offer &amp; letter</h3><p>Selected students (limited seats) get supervised internship work plus a signed letter naming your role, dates, hours and work.</p></div></li>
     </ul>
   </div>
 </section>
@@ -131,7 +131,7 @@
     <div>
       <p class="eyebrow" data-reveal>Apply</p>
       <h2 id="apply-h" class="h2" data-reveal>Send your <em>application</em></h2>
-      <p class="section-intro" data-reveal>We read every application and reply by phone or email. Projects and the internship are included in the price.<% if (offer.registrationOpen) { %> <%= BATCH_SUMMARY %>, with only <%= SEAT_CAP %> seats per schedule.<% } %> Read the <a href="/faq#students">student FAQ</a> and the <a href="/internship/overview.pdf">programme overview (PDF)</a> before you apply. Ready to enrol? <a href="/pay">Pay your fee securely on Razorpay</a>.</p>
+      <p class="section-intro" data-reveal>We read every application and reply by phone or email. Projects are included in the price, and so is the internship for selected students (limited seats).<% if (offer.registrationOpen) { %> <%= BATCH_SUMMARY %>. Limited seats, up to <%= SEAT_CAP %> per course.<% } %> Read the <a href="/faq#students">student FAQ</a> and the <a href="/internship/overview.pdf">programme overview (PDF)</a> before you apply. Ready to enrol? <a href="/pay">Pay your fee securely on Razorpay</a>.</p>
     </div>
     <div class="form-card" data-reveal>
       <%- include('partials/apply-form') %>
