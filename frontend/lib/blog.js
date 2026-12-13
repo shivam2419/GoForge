@@ -1,11 +1,14 @@
 'use strict';
 // Short, practical articles for students and colleges. Plain data: add an object to POSTS to publish another.
 // Block types: { h: 'Heading' }, { p: 'Paragraph' }, { ul: ['Point', ...] }, { code: 'git status' }.
-// Keep every claim true and avoid dates, fees or seat numbers here; the programme pages carry those and stay current.
+// 'published' is the real date the post went live (used in Article data and the sitemap); add 'updated' when you edit a post.
+// Keep every claim true and avoid dates, fees or seat numbers in the text; the programme pages carry those and stay current.
 const POSTS = [
   {
     slug: 'three-git-commands-to-learn-first',
+    published: '2026-11-28',
     title: 'Three Git commands to learn first: clone, commit, push',
+    metaDesc: 'Learn the three Git commands every beginner needs first: git clone, git commit and git push, plus two helper commands that cover most of a first project.',
     summary: 'Git looks bigger than it is. These three commands, plus two helpers, cover most of a first project.',
     topic: 'Skills', read: 3,
     body: [
@@ -28,7 +31,9 @@ const POSTS = [
   },
   {
     slug: 'what-a-verifiable-internship-letter-includes',
+    published: '2026-11-28',
     title: 'What a verifiable internship letter should include',
+    metaDesc: 'A simple checklist to read any internship letter before you send it to college: your name, dates, role, the work done, the signatory and an ID you can verify.',
     summary: 'A checklist any student can use to read an internship letter, from any provider, before sending it to college.',
     topic: 'Internships', read: 4,
     body: [
@@ -54,7 +59,9 @@ const POSTS = [
   },
   {
     slug: '3-month-or-6-month-programme-how-to-choose',
+    published: '2026-11-28',
     title: '3-Month or 6-Month programme: how to choose',
+    metaDesc: 'Start from your college internship rule, then choose between the 3-Month and 6-Month programme. A plain guide to how the two GoForge programmes differ.',
     summary: 'Start from your college rule, then pick the length that matches. Here is how the two programmes differ.',
     topic: 'Programmes', read: 3,
     body: [
@@ -71,7 +78,10 @@ const POSTS = [
   },
   {
     slug: 'choosing-a-track-full-stack-data-science-business-analyst',
+    published: '2026-11-28',
+    seoTitle: 'Choosing a Track: Full Stack, Data Science or BA | GoForge',
     title: 'Choosing a track: Full Stack, Data Science or Business Analyst',
+    metaDesc: 'Full Stack, Data Science or Business Analyst: who each track suits, what you learn, and a simple way to decide which GoForge Digital programme fits you.',
     summary: 'Three popular tracks, who each one suits, and a simple way to decide.',
     topic: 'Programmes', read: 4,
     body: [

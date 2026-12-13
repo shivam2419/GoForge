@@ -13,6 +13,7 @@
       <% } else if (b.code) { %><pre class="post-code"><code><%= b.code %></code></pre><% } %>
       <% }) %>
     </div>
+    <p class="more-programs"><strong>Explore the programmes:</strong> <a href="/internship">Training + internship</a><% PROGRAMS.slice(0, 3).forEach(x => { %> · <a href="/internship/programs/<%= x.slug %>"><%= x.name %></a><% }) %></p>
     <p class="faq-more"><a class="text-link" href="/counselling">Book a free counselling call <%- include('partials/icon', { name: 'arrow' }) %></a> <a class="text-link" href="/blog">More articles <%- include('partials/icon', { name: 'arrow' }) %></a></p>
   </div>
 </article>

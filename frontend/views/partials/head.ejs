@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title><%= pageTitle %></title>
 <meta name="description" content="<%= pageDesc %>">
-<% if (locals.robots) { %><meta name="robots" content="<%= robots %>"><% } else if (locals.noindex) { %><meta name="robots" content="noindex, nofollow"><% } else { %><link rel="canonical" href="<%= siteUrl + canonicalPath %>"><% } %>
+<% if (locals.robots) { %><meta name="robots" content="<%= robots %>"><% } else if (locals.noindex) { %><meta name="robots" content="noindex, nofollow"><% } else { %><meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"><link rel="canonical" href="<%= siteUrl + canonicalPath %>"><% } %>
 <meta name="theme-color" content="#F0ECE3">
 <meta name="format-detection" content="telephone=no">
 <meta property="og:type" content="website">
@@ -39,6 +39,8 @@
 <% if (locals.jsonld) { %><script type="application/ld+json"><%- jsonld %></script><% } %>
 <% if (locals.websiteLd) { %><script type="application/ld+json"><%- websiteLd %></script><% } %>
 <% if (locals.eventLd && offer.webinar) { %><script type="application/ld+json"><%- eventLd %></script><% } %>
+<% if (locals.faqLd) { %><script type="application/ld+json"><%- faqLd %></script><% } %>
+<% if (locals.articleLd) { %><script type="application/ld+json"><%- articleLd %></script><% } %>
 <% if (locals.breadcrumbLd) { %><script type="application/ld+json"><%- breadcrumbLd %></script><% } %>
 <% if (analytics && analytics.ga) { %>
 <script async src="https://www.googletagmanager.com/gtag/js?id=<%= analytics.ga %>"></script>
