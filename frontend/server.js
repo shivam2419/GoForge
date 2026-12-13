@@ -12,6 +12,7 @@ const bcrypt = require('bcryptjs');
 const { db, DATA_DIR, ready, loadSettings, getSettings, saveSettings, getFile, saveFile, deleteFile, listFileKeys } = require('./lib/db');
 const { TECH_STACK, SERVICES, CONTACT_SERVICES, TRACKS, TRACK_DETAILS, SIMILAR_ROLE, PROCESS, STATUSES, BRAND, WHY_SMALL, FAQ, OFFERS, CAREER_TRACKS, CAREER_TRACK_OPTIONS, TRACK_RANGE, careerTrackLabel, careerTracksFrom, careerTrackOptionsFrom, visibleFaq } = require('./lib/content');
 const batch = require('./lib/batch');
+const payments = require('./lib/payments');
 const GREVIEWS = require('./lib/reviews');
 const { STORIES } = require('./lib/stories');
 const { toolChips } = require('./lib/tools');
@@ -278,7 +279,7 @@ app.use(async (req, res, next) => {
     BATCH_LABEL: bv.BATCH_LABEL, BATCH_STARTS: bv.BATCH_STARTS, BATCH_STARTS_FULL: bv.BATCH_STARTS_FULL, BATCH_STARTS_SHORT: bv.BATCH_STARTS_SHORT, BATCH_SUMMARY: bv.BATCH_SUMMARY, SCHEDULE_NOTE: bv.SCHEDULE_NOTE, NEXT_AFTER: batch.NEXT_AFTER, BATCHES: bv.BATCHES, BATCH_PROMISES: batch.BATCH_PROMISES, BATCH_PREFS: bv.BATCH_PREFS,
     COUNSEL_INTERESTS: counselInterests(offer, bv.BATCH_LABEL), upcomingRows: rows => batch.upcomingRows(rows, now), TIMELINE: bv.TIMELINE, toolChips,
     PROGRAMS, TRACKS, MODES, SOURCES, GREVIEWS, STORIES,
-    s, BRAND, SERVICES, SERVICE_PAGES, TRACK_DETAILS, SIMILAR_ROLE, PROCESS, STATUSES, CONTACT_SERVICES,
+    s, PAY: payments.view(s), BRAND, SERVICES, SERVICE_PAGES, TRACK_DETAILS, SIMILAR_ROLE, PROCESS, STATUSES, CONTACT_SERVICES,
     CAREER_TRACKS: tracks, CAREER_TRACK_OPTIONS: trackOptions, TRACK_RANGE, careerTrackLabel,
     WHY_SMALL, FAQ: faqList, OFFERS, TECH_STACK, COUNSEL_TIMES: ['Morning (10 AM to 1 PM)', 'Afternoon (1 PM to 4 PM)', 'Evening (4 PM to 6:30 PM)', 'Any time'],
     analytics: { ga: GA_ID, plausibleDomain: PLAUSIBLE_DOMAIN, plausibleSrc: PLAUSIBLE_SRC, vercel: VERCEL_ANALYTICS },
@@ -780,7 +781,7 @@ app.get('/internship/programs/:slug', async (req, res, next) => {
     values: { track: program.name },
     ...pageMeta(req, program.name + ' training + internship',
       program.name + ' training + internship at GoForge Digital: ' + t0.name + ' (' + batch.inr(t0.price) + ') or ' + t1.name + ' (' + batch.inr(t1.price) + '), live online. Curriculum, tools, projects and the ' + res.locals.BATCH_SUMMARY + '.',
-      { seoTitle: program.name + ' Training with Internship — ' + res.locals.BATCH_LABEL + ' | GoForge Digital', jsonld: courseJsonLd(program, res.locals.offer, res.locals.CAREER_TRACKS), crumbs: [['Home', '/'], ['Training & internship', '/internship'], [program.name, '/internship/programs/' + program.slug]] })
+      { seoTitle: program.name + ' Training with Internship — ' + res.locals.BATCH_LABEL + ' | GoForge Digital', jsonld: courseJsonLd(program, res.locals.offer, res.locals.CAREER_TRACKS), payCss: true, crumbs: [['Home', '/'], ['Training & internship', '/internship'], [program.name, '/internship/programs/' + program.slug]] })
   });
 });
 // Old role pages moved to programme pages.
@@ -859,6 +860,14 @@ app.get('/refund', (req, res) => res.render('legal', pageMeta(req, 'Refunds',
   'Refund policy for GoForge Digital training programmes and client projects.',
   { seoTitle: 'Refund policy | GoForge Digital', kind: 'refund' })));
 
+// Fee payment page: hosted Razorpay links (set in Admin > Settings > Online fee payment). See lib/payments.js.
+app.get('/pay', (req, res) => res.render('pay', {
+  selected: parseInt(req.query.track, 10) || 0,
+  ...pageMeta(req, 'Pay fees',
+    'Pay your GoForge Digital programme fee online on Razorpay\'s secure page with UPI, cards or netbanking. Receipt by email and SMS, and a written refund policy.',
+    { seoTitle: 'Pay Programme Fees Online | GoForge Digital', payCss: true })
+}));
+
 app.post('/contact', formLimiter, async (req, res) => {
   if (text(req.body.website)) return respondOk(req, res, 'contact', 'Thanks. Your message has been sent.');
   const { errors, values } = validateContact(req.body);
@@ -907,11 +916,11 @@ const SITE_UPDATED = '2026-11-28';
 // The January 2027 batch update changed training pages, home, FAQ, colleges and verify on 2026-11-25.
 // Every page changed on 2026-10-18 (address PIN in the footer, new work section), so unchanged pages share SITE_UPDATED.
 // Add a path here when only that page changes later, e.g. { '/faq': '2026-12-01' }.
-const PAGE_UPDATED = { '/counselling': '2026-11-28', '/mentors': '2026-11-28', '/blog': '2026-11-28', '/contact': '2026-11-28', '/': '2026-11-25', '/internship': '2026-11-25', '/faq': '2026-11-25', '/colleges': '2026-11-25', '/about': '2026-10-19', '/internship/overview': '2026-11-25', '/verify': '2026-11-25' };
+const PAGE_UPDATED = { '/pay': '2026-12-13', '/privacy': '2026-12-13', '/terms': '2026-12-13', '/counselling': '2026-11-28', '/mentors': '2026-11-28', '/blog': '2026-11-28', '/contact': '2026-11-28', '/': '2026-11-25', '/internship': '2026-11-25', '/faq': '2026-11-25', '/colleges': '2026-11-25', '/about': '2026-10-19', '/internship/overview': '2026-11-25', '/verify': '2026-11-25' };
 app.get('/sitemap.xml', (req, res) => {
   const pages = [['/', '1.0'], ['/services', '0.9']]
     .concat(SERVICE_PAGES.map(item => ['/services/' + item.slug, '0.9']))
-    .concat([['/work', '0.8'], ['/work/vaishnavi-associates', '0.6'], ['/about', '0.7'], ['/contact', '0.7'], ['/counselling', '0.7'], ['/mentors', '0.5'], ['/blog', '0.5'], ['/internship', '0.6'], ['/colleges', '0.6'], ['/faq', '0.5'], ['/verify', '0.5'], ['/internship/overview', '0.4']])
+    .concat([['/work', '0.8'], ['/work/vaishnavi-associates', '0.6'], ['/about', '0.7'], ['/contact', '0.7'], ['/counselling', '0.7'], ['/mentors', '0.5'], ['/blog', '0.5'], ['/internship', '0.6'], ['/colleges', '0.6'], ['/faq', '0.5'], ['/verify', '0.5'], ['/internship/overview', '0.4'], ['/pay', '0.5']])
     .concat(blog.POSTS.map(item => ['/blog/' + item.slug, '0.4']))
     .concat(res.locals.PROGRAMS.map(item => ['/internship/programs/' + item.slug, '0.5']))
     .concat(res.locals.offer.webinar ? [['/webinar', '0.6']] : [])
@@ -1143,6 +1152,16 @@ app.post('/admin/settings', requireAdmin, maybeUploadSettings, async (req, res) 
   const boolKeys = ['show_home_stats', 'show_google_badge', 'prog_show_curriculum', 'prog_show_tools', 'prog_show_batches', 'prog_show_fees'];
   if (isV2) {
     for (const bk of boolKeys) values[bk] = body[bk] ? '1' : '0';
+  }
+
+  // Fee payment links (Razorpay hosted pages). Empty clears the setting; anything else must be an https Razorpay link.
+  for (const pk of ['pay_url_default', 'pay_url_3m', 'pay_url_6m']) {
+    if (body[pk] !== undefined) {
+      const pv = text(body[pk]);
+      values[pk] = pv;
+      if (pv && !payments.cleanUrl(pv)) errors[pk] = payments.URL_ERROR;
+      else if (pv) values[pk] = payments.cleanUrl(pv);
+    }
   }
 
   // Optional PDF URL overrides

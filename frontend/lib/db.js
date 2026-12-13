@@ -127,6 +127,11 @@ const DEFAULT_SETTINGS = {
   kit_intro: 'Live classes, study material, mentor-reviewed assignments, real projects, a supervised internship, and your verifiable certificates.',
   proof_heading: 'Credentials & certificates you can check.',
   proof_intro: 'Every document carries your name, programme, dates, hours and a certificate ID verifiable at goforgedigital.com/verify, with college-specific formats or NOC support on request.',
+  // Online fee payment (Razorpay hosted pages). Admin > Settings > Online fee payment. See lib/payments.js.
+  // The default is the live razorpay.me handle; set pay_url_3m / pay_url_6m to per-length Payment Pages later.
+  pay_url_default: 'https://razorpay.me/@goforgedigital',
+  pay_url_3m: '',
+  pay_url_6m: '',
   guide_pdf_url: '',
   college_pack_pdf_url: ''
 };

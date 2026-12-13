@@ -113,6 +113,16 @@
   </fieldset>
 
   <fieldset class="panel">
+    <legend>Online fee payment (Razorpay)</legend>
+    <p class="field-hint">The Pay fees page (/pay) and the fee buttons on programme pages open these links. Create one Razorpay Payment Page per programme length with the fee shown above, and paste its link here. Leave a length empty to use the default link. Only razorpay.me, pages.razorpay.com and rzp.io links are accepted.</p>
+    <div class="form-grid">
+      <%- include('../partials/field', { f: { id: 's-pud', name: 'pay_url_default', label: 'Default payment link', type: 'url', max: 300, wide: true, hint: 'Used for any length that has no link of its own. Set to the razorpay.me handle for now (the student types the amount there).' } }) %>
+      <%- include('../partials/field', { f: { id: 's-pu3', name: 'pay_url_3m', label: '3-month Payment Page link', type: 'url', max: 300, hint: 'Example: https://pages.razorpay.com/goforge-3-month' } }) %>
+      <%- include('../partials/field', { f: { id: 's-pu6', name: 'pay_url_6m', label: '6-month Payment Page link', type: 'url', max: 300, hint: 'Example: https://pages.razorpay.com/goforge-6-month' } }) %>
+    </div>
+  </fieldset>
+
+  <fieldset class="panel">
     <legend>Service lines</legend>
     <div class="form-grid">
       <% SERVICES.forEach((svc, i) => { %>

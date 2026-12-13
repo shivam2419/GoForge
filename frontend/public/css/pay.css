@@ -1,0 +1,26 @@
+/* Fee payment page (/pay) and the pay buttons on programme pages. Uses the site tokens from site.css. */
+.pay-grid .track-card .track-who{margin-bottom: 10px;}
+.pay-grid .check-list{margin: 0 0 18px; padding: 0; list-style: none;}
+.pay-grid .check-list li{padding: 5px 0; font-size: 14.5px;}
+.pay-hint{margin: 12px 0 0; font-size: 13.5px; line-height: 1.5; color: var(--ink-2); text-align: center;}
+.pay-hint strong{color: var(--ink);}
+.pay-hint a{color: var(--gold-deep); font-weight: 700;}
+.pay-legal{margin: 18px 0 0; font-size: 13.5px; color: var(--ink-2); text-align: center;}
+.pay-legal a, .pay-next a{color: var(--gold-deep); font-weight: 700;}
+.pay-next{margin: 14px 0 0; font-size: 15px; color: var(--ink-2);}
+.track-pay{margin-top: 10px; width: 100%; justify-content: center;}
+.pay-closed{max-width: 640px; margin: 0 auto; padding: 28px 24px; text-align: center; background: var(--sheet); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);}
+.pay-closed p{margin: 0 0 16px; color: var(--ink-2);}
+
+.pay-steps{list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; counter-reset: pay-step;}
+.pay-steps li{position: relative; display: flex; flex-direction: column; gap: 6px; padding: 20px 22px 22px; background: var(--sheet); border: 1px solid var(--line); border-radius: var(--radius-sm); box-shadow: var(--shadow); counter-increment: pay-step;}
+.pay-steps li::before{content: counter(pay-step); display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; margin-bottom: 4px; border-radius: 50%; background: var(--gold-wash); border: 1px solid var(--gold-soft); color: var(--gold-deep); font-weight: 800; font-size: 14px;}
+.pay-steps h3{margin: 0; font-size: 16.5px; font-weight: 800;}
+.pay-steps p{margin: 0; font-size: 14.5px; color: var(--ink-2);}
+
+.pay-help{display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 28px;}
+.pay-closed .pay-help{margin-top: 0;}
+
+@media (max-width: 1000px){
+  .pay-steps{grid-template-columns: 1fr;}
+}

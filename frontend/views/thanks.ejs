@@ -6,6 +6,7 @@
       <span class="success-icon"><%- include('partials/icon', { name: 'check' }) %></span>
       <h1 class="h2"><%= locals.heading || 'Sent' %></h1>
       <p><%= message %></p>
+      <% if (locals.kind === 'internship') { %><p class="pay-next">Ready to reserve your seat? <a href="/pay">Pay your fee securely</a>.</p><% } %>
       <% if (locals.group) { %><%- include('partials/group-card', { group }) %><% } %>
       <% if (locals.reg) { %><%- include('partials/webinar-next', { reg }) %><% } %>
       <% if (locals.download) { %><%- include('partials/guide-next', { url: download }) %><% } %>

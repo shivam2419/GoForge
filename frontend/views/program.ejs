@@ -12,6 +12,7 @@
     </div>
     <div class="prog-links" data-hero-item>
       <a class="btn btn-ghost btn-sm" href="/internship/overview.pdf" target="_blank" rel="noopener">Syllabus &amp; overview (PDF) <%- include('partials/icon', { name: 'upright' }) %></a>
+      <a class="btn btn-ghost btn-sm" href="/pay">Pay fees securely <%- include('partials/icon', { name: 'arrow' }) %></a>
       <a class="btn btn-ghost btn-sm" href="/refund">Refund policy <%- include('partials/icon', { name: 'arrow' }) %></a>
       <a class="btn btn-ghost btn-sm" href="/contact?service=<%= encodeURIComponent(OFFERS.demo.name) %>" data-dialog="dlg-contact" data-fallback-form="contact" data-prefill-name="service" data-prefill-value="<%= OFFERS.demo.name %>">Free demo class</a>
     </div>
@@ -113,6 +114,7 @@
           <p class="track-legend"><span class="lg lg-train"><%= t.trainingMonths %> month<%= t.trainingMonths > 1 ? 's' : '' %> training</span><span class="lg lg-intern"><%= t.internshipMonths %> months internship</span></p>
           <p class="track-who"><%= t.who %></p>
           <a class="btn btn-cta track-cta" href="#apply">Apply for <%= t.name %> <%- include('partials/icon', { name: 'arrow' }) %></a>
+          <a class="btn btn-ghost btn-sm track-pay" href="/pay?track=<%= t.months %>#fees">Pay <%= inr(offer.priceOf(t)) %> fee securely</a>
         </article>
       </li>
       <% }) %>
