@@ -1,33 +1,34 @@
-<%# January 2027 batch: one batch starting 8 Jan 2027 with two schedule choices (weekday or weekend), 25-seat cap per schedule.
+<%# Cohort 1: weekend classes only, starting Sat 9 Jan 2027 (12 weekends, Demo Day 28 Mar 2027), 25-seat cap per course.
     Data lives in lib/batch.js. Optional admin batch rows (per programme) are passed as rows and shown underneath. %>
-<% const rows = locals.rows || []; const head = locals.head !== false; %>
+<% const rows = locals.rows || []; const head = locals.head !== false; const panelBatches = locals.list || BATCHES; %>
 <section class="section<%= locals.alt ? ' section-alt' : '' %>" id="batch" aria-labelledby="batch-h">
   <div class="wrap">
     <div class="section-head split-head">
       <div>
         <p class="eyebrow" data-reveal>Next batch &middot; live online</p>
         <% if (offer.registrationOpen) { %>
-        <h2 id="batch-h" class="h2" data-reveal>January 2027 batch: <em>pick your schedule.</em></h2>
+        <h2 id="batch-h" class="h2" data-reveal><%= BATCH_LABEL %>: <em>weekend classes, 12 weekends.</em></h2>
         <% } else { %>
         <h2 id="batch-h" class="h2" data-reveal>Next batch: <em>dates coming soon.</em></h2>
         <% } %>
       </div>
       <% if (offer.registrationOpen) { %>
-      <p class="section-intro" data-reveal><%= BATCH_SUMMARY %>. Both schedules are live online for both programmes, capped at <%= SEAT_CAP %> students per schedule so a mentor can review every assignment.</p>
+      <p class="section-intro" data-reveal><%= BATCH_SUMMARY %>. Classes are live online on Saturdays and Sundays, with up to <%= SEAT_CAP %> students per course so a mentor can review every assignment.</p>
       <% } else { %>
       <p class="section-intro" data-reveal>Registration for the <%= BATCH_LABEL %> closed on <%= REGISTRATION.closes %>. Book a free call for upcoming dates and timings.</p>
       <% } %>
     </div>
     <% if (offer.registrationOpen) { %>
     <ul class="batch-keys" data-reveal>
-      <li class="is-hot"><%- include('icon', { name: 'calendar' }) %><span><strong>Batch starts</strong><%= BATCH_STARTS_FULL %></span></li>
+      <li class="is-hot"><%- include('icon', { name: 'calendar' }) %><span><strong>Cohort starts</strong><%= BATCH_STARTS_FULL %></span></li>
       <li class="is-hot"><%- include('icon', { name: 'key' }) %><span><strong>Registration closes</strong><%= REGISTRATION.closesFull %></span></li>
-      <li class="is-hot"><%- include('icon', { name: 'user' }) %><span><strong>Only <%= SEAT_CAP %> seats</strong>per schedule</span></li>
+      <% if (EARLY_BIRD_OPEN) { %><li class="is-hot"><%- include('icon', { name: 'spark' }) %><span><strong>Early-bird until</strong><%= EARLY_BIRD_FULL %></span></li><% } %>
+      <li class="is-hot"><%- include('icon', { name: 'user' }) %><span><strong>Limited seats</strong>up to <%= SEAT_CAP %> per course</span></li>
       <li><%- include('icon', { name: 'browser' }) %><span><strong>Every class</strong>recorded</span></li>
       <li><%- include('icon', { name: 'check' }) %><span><strong>Exam-friendly</strong>pause or switch once</span></li>
     </ul>
     <ul class="batch-grid bc3-grid" data-reveal-group>
-      <% BATCHES.forEach((b, i) => { const st = SEATS[b.key]; %>
+      <% panelBatches.forEach((b, i) => { const st = SEATS[b.key]; %>
       <li data-reveal>
         <%- include('batch-card', { b, st, i }) %>
       </li>
@@ -36,7 +37,7 @@
     <p class="schedule-note" data-reveal><%= SCHEDULE_NOTE %></p>
     <ul class="batch-promises" data-reveal>
       <% BATCH_PROMISES.forEach(t => { %><li><%- include('icon', { name: 'check' }) %><span><%= t %></span></li><% }) %>
-      <li><%- include('icon', { name: 'spark' }) %><span><%= REFERRAL.terms %></span></li>
+      <li><%- include('icon', { name: 'spark' }) %><span><%= INTERNSHIP_NOTE %></span></li>
     </ul>
     <% if (!locals.noTimeline) { %><%- include('batch-timeline') %><% } %>
     <% } else { %>

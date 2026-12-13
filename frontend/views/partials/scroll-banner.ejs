@@ -5,8 +5,8 @@
 <% if (locals.scrollBanner && offer.registrationOpen) {
      const sbCustom = String((s && s.scroll_banner_text) || '').trim();
      const sbLabel = BATCH_LABEL.replace(/^./, c => c.toUpperCase());
-     const sbText = sbCustom || (sbLabel + ' — admissions open. Registration closes ' + REGISTRATION.closesFull + '.');
-     const sbShort = sbCustom || (sbLabel.replace(/^(January|February|March|April|June|July|August|September|October|November|December)\b/, m => m.slice(0, 3)) + ' · closes ' + String(REGISTRATION.closesShort).replace(/^[A-Za-z]{3}\s+/, '')); %>
+     const sbText = sbCustom || (sbLabel + ' — admissions open. ' + (EARLY_BIRD_OPEN ? 'Early-bird until ' + EARLY_BIRD_FULL + '.' : 'Registration closes ' + REGISTRATION.closesFull + '.'));
+     const sbShort = sbCustom || (sbLabel.replace(/^(January|February|March|April|June|July|August|September|October|November|December)\b/, m => m.slice(0, 3)) + (EARLY_BIRD_OPEN ? ' · early-bird till ' + EARLY_BIRD_FULL.replace(/ 20\d\d$/, '') : ' · closes ' + String(REGISTRATION.closesShort).replace(/^[A-Za-z]{3}\s+/, ''))); %>
 <div class="scroll-banner" data-scroll-banner hidden>
   <div class="scroll-banner-in">
     <div class="wrap sbn-row">

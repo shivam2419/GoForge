@@ -25,15 +25,15 @@ function timeRange(label) {
   return start >= 0 && end > start ? { start: fmt(start), end: fmt(end) } : null;
 }
 
-// The weekend class pattern for Course data, taken from the weekend entry in BATCHES (lib/batch.js).
+// The weekend class pattern for Course data, taken from the course's weekend batch in (lib/batch.js).
 function weekendInstance(batches, override) {
-  const b = (batches || []).find(x => x.key === 'weekend');
+  const b = (batches || [])[0];
   if (!b) return null;
   const t = timeRange((override && override.time) || b.time || b.when);
   const days = [];
   if (/sat/i.test(b.days || b.when || '')) days.push('Saturday');
   if (/sun/i.test(b.days || b.when || '')) days.push('Sunday');
-  return { startDate: isoDate(b.starts), startTime: t && t.start, endTime: t && t.end, days: days.length ? days : ['Saturday', 'Sunday'] };
+  return { startDate: isoDate(b.starts), startTime: t ? t.start : undefined, endTime: t ? t.end : undefined, days: days.length ? days : ['Saturday', 'Sunday'] };
 }
 
 // Plain-text summary for AI answer engines, served at /llms.txt.

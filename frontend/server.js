@@ -276,7 +276,7 @@ app.use(async (req, res, next) => {
   const cmsFaqs = await cms.faqGroups();
   const faqList = cmsFaqs.some(g => g.items.length) ? cmsFaqs : visibleFaq(now);
   Object.assign(res.locals, {
-    offer, now, inr: batch.inr, SEAT_CAP: bv.SEAT_CAP, SEATS: bv.SEATS, REGISTRATION: bv.REGISTRATION, REFERRAL: batch.REFERRAL, WEBINAR: batch.WEBINAR_PUBLIC, showAnn: offer.webinar && req.path !== '/counselling' && req.path !== '/webinar',
+    offer, now, inr: batch.inr, SEAT_CAP: bv.SEAT_CAP, SEATS: bv.SEATS, REGISTRATION: bv.REGISTRATION, INTERNSHIP_NOTE: batch.INTERNSHIP_NOTE, EARLY_BIRD_OPEN: bv.EARLY_BIRD_OPEN, EARLY_BIRD_FULL: bv.EARLY_BIRD_FULL, BATCH_END_FULL: bv.BATCH_END_FULL, PROGRAM_BATCHES: bv.PROGRAM_BATCHES, WEBINAR: batch.WEBINAR_PUBLIC, showAnn: offer.webinar && req.path !== '/counselling' && req.path !== '/webinar',
     BATCH_LABEL: bv.BATCH_LABEL, BATCH_STARTS: bv.BATCH_STARTS, BATCH_STARTS_FULL: bv.BATCH_STARTS_FULL, BATCH_STARTS_SHORT: bv.BATCH_STARTS_SHORT, BATCH_SUMMARY: bv.BATCH_SUMMARY, SCHEDULE_NOTE: bv.SCHEDULE_NOTE, NEXT_AFTER: batch.NEXT_AFTER, BATCHES: bv.BATCHES, BATCH_PROMISES: batch.BATCH_PROMISES, BATCH_PREFS: bv.BATCH_PREFS,
     COUNSEL_INTERESTS: counselInterests(offer, bv.BATCH_LABEL), upcomingRows: rows => batch.upcomingRows(rows, now), TIMELINE: bv.TIMELINE, toolChips,
     PROGRAMS, TRACKS, MODES, SOURCES, GREVIEWS, STORIES,
@@ -441,7 +441,7 @@ function eduJsonLd() {
     '@id': SITE_URL + '/internship#training', ...orgBase(s), url: SITE_URL + '/internship',
     name: BRAND.name + ' Training & Internship',
     parentOrganization: { '@id': SITE_URL + '/#organization' },
-    description: 'Live online training with an included internship in software engineering, AI/ML, data analytics, data science, full stack web development, business analysis and digital marketing.'
+    description: 'Live online weekend training, with a supervised internship for selected students, in software engineering, AI/ML, data analytics, data science, full stack web development, business analysis and digital marketing.'
   }).replace(/</g, '\\u003c');
 }
 function serviceJsonLd(sp) {
@@ -456,7 +456,7 @@ function serviceJsonLd(sp) {
 }
 
 // Course data for a programme page. Classes run on weekends, so each CourseInstance carries a weekly Saturday/Sunday schedule.
-// Start date and class times are read from the weekend entry of BATCHES (Admin > Settings), so they always match the page.
+// Start date and class times are read from the course's own weekend batch (Admin > Settings), so they always match the page.
 function courseJsonLd(p, offer, tracks = CAREER_TRACKS, batches = []) {
   const wk = seo.weekendInstance(batches) || {};
   const schedule = {
@@ -810,7 +810,7 @@ app.get('/internship/programs/:slug', async (req, res, next) => {
     values: { track: program.name },
     ...pageMeta(req, program.name + ' training + internship',
       fitText('Live online ' + program.name + ' training from GoForge Digital, Faridabad: weekend batch, tools, projects and a verifiable certificate. Open to students across Delhi NCR.', 160, 'Live online ' + program.name + ' training from GoForge Digital, Faridabad: tools, projects and a verifiable certificate. Open to students across Delhi NCR.'),
-      { seoTitle: fitText(program.name + ' Course in Faridabad | GoForge Digital', 60, program.name + ' Course, Faridabad | GoForge', program.name + ' Course | GoForge Digital'), jsonld: courseJsonLd(program, res.locals.offer, res.locals.CAREER_TRACKS, res.locals.BATCHES), payCss: true, crumbs: [['Home', '/'], ['Training & internship', '/internship'], [program.name, '/internship/programs/' + program.slug]] })
+      { seoTitle: fitText(program.name + ' Course in Faridabad | GoForge Digital', 60, program.name + ' Course, Faridabad | GoForge', program.name + ' Course | GoForge Digital'), jsonld: courseJsonLd(program, res.locals.offer, res.locals.CAREER_TRACKS, res.locals.PROGRAM_BATCHES(program.slug)), payCss: true, crumbs: [['Home', '/'], ['Training & internship', '/internship'], [program.name, '/internship/programs/' + program.slug]] })
   });
 });
 // Old role pages moved to programme pages.
@@ -1154,22 +1154,17 @@ app.post('/admin/settings', requireAdmin, maybeUploadSettings, async (req, res) 
     if (!/^\d{1,3}$/.test(sc) || Number(sc) < 1 || Number(sc) > 999) errors.seat_cap = 'Enter a whole number from 1 to 999.';
     else { cap = Number(sc); values.seat_cap = String(cap); }
   }
-  for (const k of ['seats_weekday', 'seats_weekend']) {
-    const v = text(body[k]) || '0';
-    values[k] = v;
-    if (!/^\d{1,3}$/.test(v) || Number(v) > cap) errors[k] = 'Enter a whole number from 0 to ' + cap + '.';
-    else values[k] = String(Number(v));
-  }
 
   // New text fields (preserve current value when omitted by legacy API/smoke POSTs)
   const textDefs = [
     ['batch_label', 'batch name', 60, true],
-    ['batch_starts', 'batch start date', 60, true],
     ['batch_first_weekend', 'first weekend class date', 60, true],
     ['batch_deadline', 'registration deadline', 60, true],
-    ['batch_weekday_timing', 'weekday timings', 100, true],
-    ['batch_weekend_timing', 'weekend timings', 100, true],
-    ['schedule_note', 'schedule note', 300, true],
+    ['batch_end_date', 'last class and Demo Day date', 60, true],
+    ['batch_earlybird', 'early-bird end date', 60, false],
+    ['timing_full_stack', 'Full Stack timing', 100, true],
+    ['timing_data_science', 'Data Science timing', 100, true],
+    ['timing_other', 'timing for other programmes', 100, true],
     ['track_3m_label', '3-month label', 60, true],
     ['track_6m_label', '6-month label', 60, true],
     ['fee_note', 'fee note', 300, true],

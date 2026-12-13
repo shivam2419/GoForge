@@ -19,7 +19,7 @@
 <%- include('dialog-open', { id: 'dlg-apply', wide: true }) %>
     <p class="eyebrow">Internship program</p>
     <h2 class="modal-title" id="dlg-apply-title">Apply for the internship</h2>
-    <p class="modal-lede">3-Month Programme <%= inr(CAREER_TRACKS[0].price) %> or 6-Month Programme <%= inr(CAREER_TRACKS[1].price) %> (all-inclusive): live online training, then a supervised internship.<% if (offer.registrationOpen) { %> <%= BATCH_SUMMARY %>.<% } %></p>
+    <p class="modal-lede">3-Month Programme <%= inr(CAREER_TRACKS[0].price) %> or 6-Month Programme <%= inr(CAREER_TRACKS[1].price) %> (all-inclusive): live online training, with a supervised internship for selected students.<% if (offer.registrationOpen) { %> <%= BATCH_SUMMARY %>.<% } %></p>
     <%- include('apply-form', { px: 'ma', values: {}, errors: {} }) %>
 <%- include('dialog-close') %>
 <% } %>

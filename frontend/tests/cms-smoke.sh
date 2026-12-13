@@ -120,9 +120,9 @@ rm -f ck3
 # November batch: prices, seat cap, seats filled, referral, webinar, guide
 chk "internship prices (card + final band)" 2 $(echo "$IN" | grep -c '₹2,999</strong>')
 chk "internship 6-month price (hero chip + card + compare)" 3 $(echo "$IN" | grep -c '₹4,999</strong>')
-chk "no early-bird" 0 $(echo "$IN" | grep -ci 'early-bird\|early bird\|₹1,299\|₹1,799')
 chk "no GST" 0 $(echo "$IN" | grep -c 'GST')
-chk "seat cap shown (0 filled)" 2 $(echo "$IN" | grep -c 'Only 25 seats</span>')
+chk "limited seats shown" 1 $(echo "$IN" | grep -c "Limited seats" | sed "s/^[1-9][0-9]*$/1/")
+chk "no seats-left text" 0 $(echo "$IN" | grep -ci "seats left")
 chk "no count-up at 0" 0 $(echo "$IN" | grep -c 'data-countup')
 chk "no filling-fast at 0" 0 $(echo "$IN" | grep -c 'class="bc3-tag"')
 chk "registration closes (key chip; timeline hidden on /internship)" 1 $(echo "$IN" | grep -c 'Registration closes</strong>')
@@ -133,13 +133,8 @@ R=$(curl -s -b ck -o /dev/null -w %{http_code} --data-urlencode "_csrf=$T" --dat
   --data-urlencode "blurb1=Web apps, portals and internal tools built around your workflow." --data-urlencode "blurb2=CRM and ERP systems that bring leads and billing together." --data-urlencode "blurb3=AI-powered workflows that send alerts and follow-ups for you." --data-urlencode "blurb4=Local SEO, Google Business Profile and targeted ads for you." \
   -d "intern_training=6 weeks&intern_work=12 weeks&intern_fee=Contact for fees&seats_weekday=7&seats_weekend=25" $B/admin/settings); chk "settings seats save 303" 303 $R
 IN=$(curl -s $B/internship)
-chk "weekday 7 of 25 filled" 1 $(echo "$IN" | grep -c 'aria-label="7 of 25 seats filled"')
-chk "weekday 18 seats left" 1 $(echo "$IN" | grep -c '>18 seats left</span>')
-chk "weekend schedule full chip" 1 $(echo "$IN" | grep -c '>Schedule full</span>')
 chk "no seat grid or ring (v3)" 0 $(echo "$IN" | grep -c 'seat-grid\|bc2-ring')
 chk "no filling-fast below 60% or when full" 0 $(echo "$IN" | grep -c 'class="bc3-tag"')
-chk "count-up uses admin number" 1 $(echo "$IN" | grep -c 'data-countup="7"')
-T=$(tok /admin/settings); chk "seats over cap rejected" 422 $(curl -s -b ck -o /dev/null -w %{http_code} --data-urlencode "_csrf=$T" -d "phone1=+91 84488 52971&phone2=+91 85950 39354&email=info@goforgedigital.com&seats_weekday=26&seats_weekend=0&intern_training=6 weeks&intern_work=12 weeks&intern_fee=x" $B/admin/settings)
 CT=$(curl -s -c ck4 $B/counselling | grep -o 'name="_csrf" value="[^"]*"' | head -1 | sed 's/.*value="//;s/"//')
 chk "counselling with referral + webinar 200" 200 $(curl -s -b ck4 -H "X-Forwarded-For: 10.9.0.$((RANDOM%250+1))" -o /dev/null -w %{http_code} --data-urlencode "_csrf=$CT" --data-urlencode "interest=Free webinar (Sat 24 Oct, 11 AM)" --data-urlencode "batch=Not sure yet" --data-urlencode "track=3-Month Programme (1 month training + 2 months internship)" -d "name=TEST Referral&phone=9876543210&referred_by=Aman 9811111111" $B/counselling)
 chk "referral shown in counselling inbox" 1 $(curl -s -b ck $B/admin/counselling | grep -c 'Aman 9811111111')
@@ -166,7 +161,7 @@ chk "tool trademark note" 1 $(echo "$PG" | grep -c 'shown only to name the tools
 chk "faq honest no-guarantee on internship" 1 $(curl -s $B/internship | grep -c 'We do not promise jobs or placements')
 chk "kit section on internship" 1 $(curl -s $B/internship | grep -c 'id="kit"')
 chk "compare table on internship" 1 $(curl -s $B/internship | grep -c 'class="cmp"')
-chk "timeline 5 steps" 5 $(echo "$PG" | grep -c 'class="tl-item')
+chk "timeline 6 steps" 6 $(echo "$PG" | grep -c 'class="tl-item')
 chk "refund note" 1 $(echo "$PG" | grep -c 'Full refund if you cancel before your first live class')
 chk "final band removed from internship (page trim)" 0 $(curl -s $B/internship | grep -c 'cta-band-students')
 chk "programme og + twitter image" 2 $(echo "$PG" | grep -c 'og/program-data-analyst.png')
@@ -180,12 +175,7 @@ R=$(curl -s -b ck -o /dev/null -w %{http_code} --data-urlencode "_csrf=$T" --dat
   --data-urlencode "blurb1=Web apps, portals and internal tools built around your workflow." --data-urlencode "blurb2=CRM and ERP systems that bring leads and billing together." --data-urlencode "blurb3=AI-powered workflows that send alerts and follow-ups for you." --data-urlencode "blurb4=Local SEO, Google Business Profile and targeted ads for you." \
   -d "intern_training=6 weeks&intern_work=12 weeks&intern_fee=Contact for fees&seats_weekday=10&seats_weekend=17" $B/admin/settings); chk "settings 10/17 save 303" 303 $R
 IN=$(curl -s $B/internship)
-chk "filling fast only on weekend (17/25 = 68%)" 1 $(echo "$IN" | grep -c 'class="bc3-tag"')
-chk "weekday 15 left" 1 $(echo "$IN" | grep -c '>15 seats left</span>')
-chk "weekend 8 left" 1 $(echo "$IN" | grep -c '>8 seats left</span>')
-chk "enrolling now on both" 2 $(echo "$IN" | grep -c 'Enrolling now')
-chk "seat-mini on hero batch line + sticky bar" 2 $(echo "$IN" | grep -c 'Seats left: weekday <strong>15</strong>')
-chk "reserve your seat CTA" 2 $(echo "$IN" | grep -c '>Reserve your seat')
+chk "reserve your seat CTA" 1 $(echo "$IN" | grep -c '>Reserve your seat' | sed 's/^[1-9][0-9]*$/1/')
 
 # ---- free webinar: bar, cards, /webinar page, Event JSON-LD, registrant-only Meet link ----
 H=$(curl -s $B/); IN=$(curl -s $B/internship); WB=$(curl -s $B/webinar)

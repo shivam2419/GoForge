@@ -27,7 +27,7 @@ const ENTITIES = {
       { name: 'tools', label: 'Tools', type: 'lines', max: 1000, hint: 'One per line.' },
       { name: 'project', label: 'Typical project', type: 'textarea', rows: 3, max: 800 },
       { name: 'suits', label: 'Who it suits', type: 'textarea', rows: 2, max: 500 },
-      { name: 'batches', label: 'Upcoming batches', type: 'lines', max: 1000, hint: 'Optional. One per line: Start date | Timing | Seats. For example: 8 Jan 2027 | Mon–Fri, 7:30–9 PM IST | 25 seats. Leave empty to show the January 2027 batch schedules. Rows hide after their start date. Write only a real seat cap; leave Seats empty to show the standard 25-seat cap.' },
+      { name: 'batches', label: 'Upcoming batches', type: 'lines', max: 1000, hint: 'Optional. One per line: Start date | Timing | Seats. For example: 6 Feb 2027 | Sat and Sun, 10 AM–1 PM IST | 25 seats. Leave empty to show the Cohort 1 weekend timings. Rows hide after their start date. Write only a real seat cap; leave Seats empty to show the standard 25-seat cap.' },
       { name: 'sort_order', label: 'Order', type: 'number', min: 0, max: 999 },
       { name: 'published', label: 'Show on the site', type: 'bool' }
     ]
