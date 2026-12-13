@@ -19,6 +19,7 @@ const { toolChips } = require('./lib/tools');
 const { SERVICE_PAGES, SERVICE_REDIRECTS } = require('./lib/service-pages');
 const { programmePdf } = require('./lib/pdf');
 const blog = require('./lib/blog');
+const seo = require('./lib/seo');
 const cms = require('./lib/cms');
 const { storeImage, storePdf, UPLOAD_DIR, MAX_BYTES, MAX_PDF_BYTES, uploadMode } = require('./lib/uploads');
 const multer = require('multer');
@@ -337,6 +338,15 @@ function csrfAfterUpload(req, res, next) {
 }
 function wantsJson(req) { return (req.get('accept') || '').includes('application/json'); }
 
+// Returns the first candidate that fits in max characters (titles <= 60, descriptions <= 160), else the last one trimmed at a word.
+function fitText(first, max, ...rest) {
+  const all = [first, ...rest];
+  const hit = all.find(t => t.length <= max);
+  if (hit) return hit;
+  const last = all[all.length - 1];
+  return last.slice(0, max - 1).replace(/\s+\S*$/, '') + '…';
+}
+
 function pageMeta(req, title, desc, extra = {}) {
   const seoTitle = extra.seoTitle;
   const rest = { ...extra };
@@ -445,7 +455,14 @@ function serviceJsonLd(sp) {
   ]).replace(/</g, '\\u003c');
 }
 
-function courseJsonLd(p, offer, tracks = CAREER_TRACKS) {
+// Course data for a programme page. Classes run on weekends, so each CourseInstance carries a weekly Saturday/Sunday schedule.
+// Start date and class times are read from the weekend entry of BATCHES (Admin > Settings), so they always match the page.
+function courseJsonLd(p, offer, tracks = CAREER_TRACKS, batches = []) {
+  const wk = seo.weekendInstance(batches) || {};
+  const schedule = {
+    '@type': 'Schedule', repeatFrequency: 'P1W', byDay: (wk.days || ['Saturday', 'Sunday']).map(d => 'https://schema.org/' + d),
+    startDate: wk.startDate, startTime: wk.startTime, endTime: wk.endTime, scheduleTimezone: 'Asia/Kolkata'
+  };
   return JSON.stringify({
     '@context': 'https://schema.org', '@type': 'Course', name: p.name + ' training + internship', description: p.summary,
     url: SITE_URL + '/internship/programs/' + p.slug, inLanguage: 'en-IN',
@@ -455,11 +472,22 @@ function courseJsonLd(p, offer, tracks = CAREER_TRACKS) {
     syllabusSections: p.curriculumList.map(m => ({ '@type': 'Syllabus', name: (m.label ? m.label + ': ' : '') + m.title, description: m.topics.join('; ') })),
     // One CourseInstance and one Offer per programme length (ISO 8601 durations: P3M, P6M). Prices in INR, all-inclusive.
     hasCourseInstance: tracks.map(t => ({ '@type': 'CourseInstance', name: t.name, courseMode: 'Online', courseWorkload: t.iso,
-      courseSchedule: { '@type': 'Schedule', duration: t.iso, repeatFrequency: 'Daily', repeatCount: 1 },
+      startDate: wk.startDate, courseSchedule: schedule,
       location: { '@type': 'VirtualLocation', url: SITE_URL + '/internship/programs/' + p.slug } })),
-    offers: tracks.map(t => ({ '@type': 'Offer', name: t.name, category: 'Paid', price: String(offer.priceOf(t)), priceCurrency: 'INR',
+    offers: tracks.map(t => ({ '@type': 'Offer', name: t.name, price: String(offer.priceOf(t)), priceCurrency: 'INR',
       availability: offer.registrationOpen ? 'https://schema.org/InStock' : 'https://schema.org/PreOrder',
       url: SITE_URL + '/internship/programs/' + p.slug }))
+  }).replace(/</g, '\\u003c');
+}
+// Article data for a blog post. Dates are the real publish/update dates stored with the post in lib/blog.js.
+function articleJsonLd(post) {
+  const url = SITE_URL + '/blog/' + post.slug;
+  return JSON.stringify({
+    '@context': 'https://schema.org', '@type': 'Article', headline: post.title, description: post.metaDesc || post.summary,
+    url, mainEntityOfPage: url, inLanguage: 'en-IN', image: SITE_URL + '/img/og.png',
+    datePublished: post.published, dateModified: post.updated || post.published,
+    author: { '@type': 'Organization', '@id': SITE_URL + '/#organization', name: BRAND.name },
+    publisher: { '@type': 'Organization', '@id': SITE_URL + '/#organization', name: BRAND.name, logo: { '@type': 'ImageObject', url: SITE_URL + '/img/gf-512.png' } }
   }).replace(/</g, '\\u003c');
 }
 function faqJsonLd(faqList = visibleFaq(batch.nowMs())) {
@@ -491,18 +519,18 @@ app.get('/', async (req, res) => {
   // Show the 100+/150+/98%/10+ stats block on the home page only.
   const stats = getSettings().show_home_stats === '0' ? [] : t.stats;
   res.render('home', { ...t, stats, ...pageMeta(req, 'Home',
-    'Custom software, websites, CRM & ERP for businesses across Delhi NCR: Delhi, Noida, Gurugram, Ghaziabad and Faridabad. MSME registered, Sector 81 Faridabad.', { jsonld: jsonLd(), websiteLd: websiteJsonLd(), eventLd: res.locals.offer.webinar ? webinarJsonLd() : null, seoTitle: 'GoForge Digital – Custom Software Development Company in Delhi NCR | Faridabad' }), heroPhoto: true, scrollBanner: true });
+    'MSME-registered software company in Faridabad: custom software, CRM, ERP and websites for businesses across Delhi NCR, plus live online training for students.', { jsonld: jsonLd(), websiteLd: websiteJsonLd(), eventLd: res.locals.offer.webinar ? webinarJsonLd() : null, seoTitle: 'GoForge Digital | Software Company & Training, Faridabad' }), heroPhoto: true, scrollBanner: true });
 });
 app.get('/verify', async (req, res) => {
   const id = text(req.query.id).toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 40);
   const { sampleDocs } = await trustData();
   res.render('verify', { certId: id, sampleDocs, ...pageMeta(req, 'Verify a certificate',
-    'Verify a GoForge Digital training certificate or internship letter using the certificate ID printed on it.', { noindex: Boolean(id), seoTitle: 'Verify a Certificate or Internship Letter | GoForge Digital' }) });
+    'Verify a GoForge Digital training certificate or internship letter online using the ID printed on it. Every certificate and letter carries its own unique ID.', { noindex: Boolean(id), seoTitle: 'Verify a Certificate or Internship Letter | GoForge' }) });
 });
 
 app.get('/services', (req, res) => res.render('services', pageMeta(req, 'Services',
-  'Software development services in Faridabad and Delhi NCR: custom software, CRM and ERP development, AI automation, website development, digital marketing, real estate CRM and school software.',
-  { seoTitle: 'Software Development Services in Faridabad | CRM, ERP & Web | GoForge Digital' })));
+  'Software development services in Faridabad and Delhi NCR: custom software, CRM, ERP, AI automation, websites, digital marketing and school software.',
+  { seoTitle: 'Software Development Services in Faridabad | GoForge' })));
 
 app.get('/services/:slug', (req, res, next) => {
   const to = SERVICE_REDIRECTS[req.params.slug];
@@ -526,16 +554,16 @@ function caseStudyJsonLd() {
   }).replace(/</g, '\\u003c');
 }
 app.get('/work/vaishnavi-associates', (req, res) => res.render('case-study', pageMeta(req, 'Vaishnavi Associates',
-  'Case study: GoForge Digital designed and built the Vaishnavi Associates real estate website, with property pages, filters, an enquiry form and a responsive layout.',
-  { seoTitle: 'Vaishnavi Associates Website: Case Study | GoForge Digital', jsonld: caseStudyJsonLd(), crumbs: [['Home', '/'], ['Work', '/work'], ['Vaishnavi Associates', '/work/vaishnavi-associates']] })));
+  'Case study: GoForge Digital designed and built the Vaishnavi Associates real estate website with property pages, filters, an enquiry form and responsive layout.',
+  { seoTitle: 'Vaishnavi Associates Website Case Study | GoForge', jsonld: caseStudyJsonLd(), crumbs: [['Home', '/'], ['Work', '/work'], ['Vaishnavi Associates', '/work/vaishnavi-associates']] })));
 app.get('/work', (req, res) => res.render('work', pageMeta(req, 'Work',
-  'Portfolio of software, CRM, website and marketing projects delivered by GoForge Digital, Faridabad.',
-  { seoTitle: 'Software & Website Projects | GoForge Digital, Faridabad' })));
+  'Software, CRM, website and marketing projects delivered by GoForge Digital, a Faridabad software company, for real estate firms, schools and growing businesses.',
+  { seoTitle: 'Software & Website Projects, Faridabad | GoForge Digital' })));
 
-const COLLEGES_DESC = 'Campus tie-ups and MoUs, workshops and bootcamps, faculty development programmes, bulk training and internship programmes for colleges in Faridabad, Delhi NCR and across India.';
+const COLLEGES_DESC = 'Campus tie-ups and MoUs, workshops, faculty development programmes, bulk training and internship programmes for colleges in Faridabad, Delhi NCR and India.';
 app.get('/colleges', async (req, res) => res.render('colleges', {
   ...(await trustData()), values: {}, COLLEGE_INTERESTS, COLLEGE_SIZES,
-  ...pageMeta(req, 'For colleges', COLLEGES_DESC, { seoTitle: 'College Partnerships: MoU, FDP & Internships | GoForge Digital' })
+  ...pageMeta(req, 'For colleges', COLLEGES_DESC, { seoTitle: 'College Partnerships, MoU & FDP | GoForge Digital' })
 }));
 app.post('/colleges', formLimiter, async (req, res) => {
   if (text(req.body.website)) return respondOk(req, res, 'college', 'Thanks. Your enquiry has been sent.');
@@ -593,7 +621,7 @@ function validateCounsel(body, programs, { batchPrefs = batch.BATCH_PREFS, track
 }
 const trackFromQuery = slug => { const t = CAREER_TRACKS.find(x => x.slug === slug); return t ? careerTrackLabel(t) : ''; };
 const interestFromQuery = (q, res) => q === 'webinar' && res.locals.offer.webinar ? batch.WEBINAR.interest : '';
-app.get('/counselling', (req, res) => res.render('counselling', { values: { program: res.locals.TRACKS.includes(req.query.program) ? req.query.program : '', track: trackFromQuery(req.query.track), interest: interestFromQuery(req.query.interest, res) }, errors: {}, ...pageMeta(req, 'Book a free counselling call', 'Book a free counselling call with GoForge Digital about the training and internship programmes.') }));
+app.get('/counselling', (req, res) => res.render('counselling', { values: { program: res.locals.TRACKS.includes(req.query.program) ? req.query.program : '', track: trackFromQuery(req.query.track), interest: interestFromQuery(req.query.interest, res) }, errors: {}, ...pageMeta(req, 'Book a free counselling call', 'Book a free 15-minute counselling call with GoForge Digital to choose the right training programme and schedule. Live online classes for students and graduates.', { seoTitle: 'Free Counselling Call for Students | GoForge Digital' }) }));
 app.post('/counselling', formLimiter, async (req, res) => {
   if (text(req.body.website)) return respondOk(req, res, 'counselling', 'Thanks. Your request has been sent.');
   const { errors, values } = validateCounsel(req.body, res.locals.TRACKS, { batchPrefs: res.locals.BATCH_PREFS, trackOptions: res.locals.CAREER_TRACK_OPTIONS, interests: ['Joining the ' + res.locals.BATCH_LABEL, batch.WEBINAR.interest, 'Joining a later batch', 'Just exploring'] });
@@ -762,12 +790,13 @@ async function trustData() {
   return { stats, credentials, instructors, projects, sampleDocs,
     gallery: gallery.filter(g => g.placement !== 'About only'), aboutGallery: gallery.filter(g => g.placement !== 'Internship only'), testimonials: testimonials.filter(t => t.kind !== 'client'), clientTestimonials: testimonials.filter(t => t.kind === 'client') };
 }
-const INTERNSHIP_DESC = '3-Month (₹2,999) and 6-Month (₹4,999) training + internship programmes for college students and graduates, live online: software, AI/ML, data, web, business analysis and digital marketing. ' + batch.BATCH_SUMMARY + '. Verifiable certificates.';
+const INTERNSHIP_DESC = 'Live online training and internship programmes for students and graduates in Faridabad and Delhi NCR: software, AI/ML, data, web, business analysis, marketing.';
+const INTERNSHIP_TITLE = 'Training + Internship for Students, Faridabad | GoForge';
 app.get('/internship', async (req, res) => res.render('internship', {
   heroPhoto: true,
   values: { track: (t => res.locals.TRACKS.includes(t) ? t : '')(req.query.track === 'Web Developer' ? 'Full Stack Web Development' : req.query.track) },
   ...(await trustData()),
-  ...pageMeta(req, 'Training & internship', res.locals.CAREER_TRACKS[0].name + ' (' + batch.inr(res.locals.CAREER_TRACKS[0].price) + ') and ' + res.locals.CAREER_TRACKS[1].name + ' (' + batch.inr(res.locals.CAREER_TRACKS[1].price) + ') training + internship programmes, live online. ' + res.locals.BATCH_SUMMARY + '. Verifiable certificates.', { seoTitle: 'Internship with Training for Students — ' + res.locals.BATCH_LABEL.replace(/^./, c => c.toUpperCase()) + ' | GoForge Digital', jsonld: eduJsonLd(), eventLd: res.locals.offer.webinar ? webinarJsonLd() : null, training: true })
+  ...pageMeta(req, 'Training & internship', INTERNSHIP_DESC, { seoTitle: INTERNSHIP_TITLE, jsonld: eduJsonLd(), faqLd: faqJsonLd([{ items: res.locals.FAQ.find(group => group.id === 'students').items.filter(i => i.top).slice(0, 6) }]), eventLd: res.locals.offer.webinar ? webinarJsonLd() : null, training: true })
 }));
 
 app.get('/internship/programs/web-developer', (req, res) => res.redirect(301, '/internship/programs/full-stack-web-development'));
@@ -780,16 +809,16 @@ app.get('/internship/programs/:slug', async (req, res, next) => {
     program, instructors, credentials, stats, counselProgram: program.name,
     values: { track: program.name },
     ...pageMeta(req, program.name + ' training + internship',
-      program.name + ' training + internship at GoForge Digital: ' + t0.name + ' (' + batch.inr(t0.price) + ') or ' + t1.name + ' (' + batch.inr(t1.price) + '), live online. Curriculum, tools, projects and the ' + res.locals.BATCH_SUMMARY + '.',
-      { seoTitle: program.name + ' Training with Internship — ' + res.locals.BATCH_LABEL + ' | GoForge Digital', jsonld: courseJsonLd(program, res.locals.offer, res.locals.CAREER_TRACKS), payCss: true, crumbs: [['Home', '/'], ['Training & internship', '/internship'], [program.name, '/internship/programs/' + program.slug]] })
+      fitText('Live online ' + program.name + ' training from GoForge Digital, Faridabad: weekend batch, tools, projects and a verifiable certificate. Open to students across Delhi NCR.', 160, 'Live online ' + program.name + ' training from GoForge Digital, Faridabad: tools, projects and a verifiable certificate. Open to students across Delhi NCR.'),
+      { seoTitle: fitText(program.name + ' Course in Faridabad | GoForge Digital', 60, program.name + ' Course, Faridabad | GoForge', program.name + ' Course | GoForge Digital'), jsonld: courseJsonLd(program, res.locals.offer, res.locals.CAREER_TRACKS, res.locals.BATCHES), payCss: true, crumbs: [['Home', '/'], ['Training & internship', '/internship'], [program.name, '/internship/programs/' + program.slug]] })
   });
 });
 // Old role pages moved to programme pages.
 app.get('/internship/roles/:slug', (req, res) => res.redirect(301, '/internship/programs/' + encodeURIComponent(req.params.slug)));
 
 app.get('/internship/overview', (req, res) => res.render('overview', pageMeta(req, 'Programme overview',
-  'Printable overview of the GoForge Digital training + internship programme for students and college training cells.',
-  { seoTitle: 'Training + Internship Programme Overview | GoForge Digital', crumbs: [['Home', '/'], ['Training & internship', '/internship'], ['Programme overview', '/internship/overview']] })));
+  'Printable overview of GoForge Digital training and internship programmes for students and college training cells: structure, tools, projects, certificates.',
+  { seoTitle: 'Training + Internship Programme Overview | GoForge', crumbs: [['Home', '/'], ['Training & internship', '/internship'], ['Programme overview', '/internship/overview']] })));
 
 app.get('/internship/overview.pdf', async (req, res, next) => {
   try {
@@ -816,12 +845,12 @@ app.get('/internship/overview.pdf', async (req, res, next) => {
 // Mentors (from Admin > Mentors) and a short blog (lib/blog.js).
 app.get('/mentors', async (req, res) => res.render('mentors', {
   instructors: await cms.listPublished('instructors'),
-  ...pageMeta(req, 'Mentors', 'Meet the mentors who teach and review student work in the GoForge Digital training and internship programmes.',
-    { seoTitle: 'Mentors: Learn from People Who Do the Work | GoForge Digital', crumbs: [['Home', '/'], ['Training & internship', '/internship'], ['Mentors', '/mentors']] })
+  ...pageMeta(req, 'Mentors', 'Meet the mentors who teach and review student work in the GoForge Digital training programmes, from software engineering to data analysis and generative AI.',
+    { seoTitle: 'Mentors for Training & Internship | GoForge Digital', crumbs: [['Home', '/'], ['Training & internship', '/internship'], ['Mentors', '/mentors']] })
 }));
 app.get('/blog', (req, res) => res.render('blog', {
   POSTS: blog.POSTS,
-  ...pageMeta(req, 'Blog', 'Short, practical guides for students and colleges: Git basics, verifiable internship letters, and choosing a programme or track.',
+  ...pageMeta(req, 'Blog', 'Short, practical guides for students and colleges: Git basics, verifiable internship letters, and how to choose the right programme or track at GoForge Digital.',
     { seoTitle: 'Blog: Guides for Students and Colleges | GoForge Digital' })
 }));
 app.get('/blog/:slug', (req, res, next) => {
@@ -829,36 +858,36 @@ app.get('/blog/:slug', (req, res, next) => {
   if (!post) return next();
   res.render('post', {
     post,
-    ...pageMeta(req, post.title, post.summary, { seoTitle: post.title + ' | GoForge Digital', crumbs: [['Home', '/'], ['Blog', '/blog'], [post.title, '/blog/' + post.slug]] })
+    ...pageMeta(req, post.title, post.metaDesc || post.summary, { seoTitle: post.seoTitle || fitText(post.title + ' | GoForge Digital', 60, post.title + ' | GoForge', post.title), articleLd: articleJsonLd(post), crumbs: [['Home', '/'], ['Blog', '/blog'], [post.title, '/blog/' + post.slug]] })
   });
 });
 
 app.get('/faq', (req, res) => res.render('faq', pageMeta(req, 'FAQ',
-  'Answers for students and clients: how the internship works, certificates and college recognition, the letter, how projects are chosen, and how client work is priced.',
+  'Answers for students and clients: how the training and internship work, certificates, the verifiable letter, projects, and how client work is priced.',
   { seoTitle: 'FAQ: Training, Internship & Projects | GoForge Digital', jsonld: faqJsonLd(res.locals.FAQ) })));
 
 app.get('/about', async (req, res) => {
   const { credentials, aboutGallery } = await trustData();
   res.render('about', { credentials, gallery: aboutGallery, ...pageMeta(req, 'About',
-    'GoForge Digital is an MSME-registered custom software development company in Sector 81, Faridabad, building software, CRM, ERP and websites, led by Rohit Sharma, Founder & Director.',
-    { seoTitle: 'About GoForge Digital | Software Development Company, Faridabad', jsonld: jsonLd() }) });
+    'GoForge Digital is an MSME-registered software company in Faridabad, led by Rohit Sharma. It builds software, CRM, ERP and websites, and trains students.',
+    { seoTitle: 'About GoForge Digital | Software Company, Faridabad', jsonld: jsonLd() }) });
 });
 
 app.get('/contact', (req, res) => res.render('contact', { values: { service: CONTACT_SERVICES.includes(req.query.service) ? req.query.service : '' }, ...pageMeta(req, 'Contact',
-  'Call, email or visit GoForge Digital at Puri Highstreet, Sector 81, Faridabad. Office hours Monday to Saturday.',
-  { seoTitle: 'Contact GoForge Digital | Sector 81, Faridabad, Haryana', jsonld: jsonLd() }) }));
+  'Call, email or visit GoForge Digital at Puri Highstreet, Sector 81, Faridabad. Open Monday to Saturday, 10 AM to 6:30 PM. Free consultation for projects.',
+  { seoTitle: 'Contact GoForge Digital | Sector 81, Faridabad', jsonld: jsonLd() }) }));
 
 app.get('/privacy', (req, res) => res.render('legal', pageMeta(req, 'Privacy',
-  'Privacy notice for GoForge Digital: what the enquiry and internship forms collect, why, and how to ask for a correction or deletion.',
-  { seoTitle: 'Privacy notice | GoForge Digital', kind: 'privacy' })));
+  'Privacy notice for GoForge Digital: what our enquiry, internship and payment forms collect, why we collect it, and how to ask for a correction or deletion.',
+  { seoTitle: 'Privacy Notice | GoForge Digital', kind: 'privacy' })));
 
 app.get('/terms', (req, res) => res.render('legal', pageMeta(req, 'Terms',
-  'Terms for using the GoForge Digital website, asking for a project, and applying to the internship.',
-  { seoTitle: 'Terms of use | GoForge Digital', kind: 'terms' })));
+  'Terms for using the GoForge Digital website, asking for a project, applying to training and internship programmes, and paying programme fees through Razorpay.',
+  { seoTitle: 'Terms of Use | GoForge Digital', kind: 'terms' })));
 
 app.get('/refund', (req, res) => res.render('legal', pageMeta(req, 'Refunds',
-  'Refund policy for GoForge Digital training programmes and client projects.',
-  { seoTitle: 'Refund policy | GoForge Digital', kind: 'refund' })));
+  'Refund policy for GoForge Digital training programmes and client projects: what is refunded, when it is refunded, and how to request a refund by email.',
+  { seoTitle: 'Refund Policy | GoForge Digital', kind: 'refund' })));
 
 // Fee payment page: hosted Razorpay links (set in Admin > Settings > Online fee payment). See lib/payments.js.
 app.get('/pay', (req, res) => res.render('pay', {
@@ -909,14 +938,30 @@ function respondOk(req, res, kind, message, group = null, opts = {}) {
   res.render('thanks', { ...pageMeta(req, opts.title || 'Sent', message), noindex: true, kind, message, group, heading: opts.title, reg: opts.webinar });
 }
 
-app.get('/robots.txt', (req, res) => res.type('text').send(`User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /uploads/\n\nSitemap: ${SITE_URL}/sitemap.xml\n`));
+// Search and AI crawlers are named explicitly. Each named bot gets its own group, so the Disallow lines repeat (a bot with its own group ignores the '*' group).
+const CRAWLERS = ['Googlebot', 'Bingbot', 'GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'PerplexityBot', 'Google-Extended'];
+const ROBOT_RULES = 'Allow: /\nDisallow: /admin\nDisallow: /uploads/\n';
+app.get('/robots.txt', (req, res) => res.type('text').send(
+  'User-agent: *\n' + ROBOT_RULES + '\n' + CRAWLERS.map(bot => 'User-agent: ' + bot + '\n' + ROBOT_RULES).join('\n') + '\nSitemap: ' + SITE_URL + '/sitemap.xml\n'));
+// Plain-text summary for AI answer engines. Built from the same settings and programme data as the pages. Bump LLMS_UPDATED when its content changes.
+const LLMS_UPDATED = '2026-12-13';
+app.get('/llms.txt', (req, res) => {
+  const L = res.locals, s = getSettings();
+  res.type('text/plain').set('Cache-Control', 'public, max-age=3600').send(seo.buildLlmsTxt({
+    siteUrl: SITE_URL, brand: BRAND, email: s.email, phone1: s.phone1, phone2: s.phone2, updated: LLMS_UPDATED, batchSummary: L.BATCH_SUMMARY,
+    services: SERVICE_PAGES.map(x => ({ name: x.name, slug: x.slug, desc: x.desc })),
+    programs: L.PROGRAMS.map(p => ({ name: p.name, slug: p.slug, summary: p.summary })),
+    tracks: L.CAREER_TRACKS.map(t => ({ name: t.name, fee: batch.inr(t.price) + ' all-inclusive fee' }))
+  }));
+});
 // Priorities put the business pages first. lastmod is the date the page content last changed
 // (SITE_UPDATED, bump when copy changes) rather than the request date.
-const SITE_UPDATED = '2026-11-28';
-// The January 2027 batch update changed training pages, home, FAQ, colleges and verify on 2026-11-25.
-// Every page changed on 2026-10-18 (address PIN in the footer, new work section), so unchanged pages share SITE_UPDATED.
-// Add a path here when only that page changes later, e.g. { '/faq': '2026-12-01' }.
-const PAGE_UPDATED = { '/pay': '2026-12-13', '/privacy': '2026-12-13', '/terms': '2026-12-13', '/counselling': '2026-11-28', '/mentors': '2026-11-28', '/blog': '2026-11-28', '/contact': '2026-11-28', '/': '2026-11-25', '/internship': '2026-11-25', '/faq': '2026-11-25', '/colleges': '2026-11-25', '/about': '2026-10-19', '/internship/overview': '2026-11-25', '/verify': '2026-11-25' };
+const SITE_UPDATED = '2026-12-13';
+// 2026-12-13: every public page got a new title, description and structured data in the SEO + AI-answer update, so all pages share SITE_UPDATED.
+// When only one page's content changes later, give it its own date here, e.g. { '/faq': '2027-01-10' }, and leave the rest alone.
+// Blog posts use their own published/updated date from lib/blog.js.
+const PAGE_UPDATED = {};
+const blogDate = p => { const post = blog.bySlug(p.slice('/blog/'.length)); return (post && (post.updated || post.published)) || SITE_UPDATED; };
 app.get('/sitemap.xml', (req, res) => {
   const pages = [['/', '1.0'], ['/services', '0.9']]
     .concat(SERVICE_PAGES.map(item => ['/services/' + item.slug, '0.9']))
@@ -925,7 +970,7 @@ app.get('/sitemap.xml', (req, res) => {
     .concat(res.locals.PROGRAMS.map(item => ['/internship/programs/' + item.slug, '0.5']))
     .concat(res.locals.offer.webinar ? [['/webinar', '0.6']] : [])
     .concat([['/privacy', '0.3'], ['/terms', '0.3'], ['/refund', '0.3']]);
-  res.type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map(([p, pr]) => `  <url><loc>${SITE_URL}${p}</loc><lastmod>${PAGE_UPDATED[p] || (p.startsWith('/blog/') ? '2026-11-28' : p.startsWith('/internship/programs/') ? '2026-11-25' : SITE_UPDATED)}</lastmod><priority>${pr}</priority></url>`).join('\n')}\n</urlset>\n`);
+  res.type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map(([p, pr]) => `  <url><loc>${SITE_URL}${p}</loc><lastmod>${PAGE_UPDATED[p] || (p.startsWith('/blog/') ? blogDate(p) : SITE_UPDATED)}</lastmod><priority>${pr}</priority></url>`).join('\n')}\n</urlset>\n`);
 });
 app.get('/js/analytics.js', (req, res) => {
   if (!GA_ID) return res.status(404).type('text').send('');

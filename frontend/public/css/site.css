@@ -2379,3 +2379,8 @@ main:has(.tr-hero) .tr-fold-body > section { padding: 8px 0 18px; }
 @media (min-width: 901px) and (max-width: 1099px) {
   .ss-multi.ss-count-5 .ss-card:last-child { grid-column: 1 / -1; width: calc(50% - 8px); justify-self: center; }
 }
+
+/* Answer-first line on programme pages and internal links between programmes (compact, text only). */
+.quick-answer, .more-programs { max-width: 70ch; margin: 14px 0 0; font-size: 15.5px; line-height: 1.6; color: var(--ink-2); }
+.quick-answer strong, .more-programs strong { color: var(--ink); }
+.quick-answer a, .more-programs a { font-weight: 700; color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--gold); }
