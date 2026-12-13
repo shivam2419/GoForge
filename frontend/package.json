@@ -12,7 +12,8 @@
     "dev": "node --watch server.js",
     "assets": "node scripts/gen-assets.js",
     "reset-admin-password": "node scripts/reset-admin-password.js",
-    "test": "node tests/e2e.js"
+    "test": "node tests/e2e.js",
+    "test:payments": "node tests/payments.test.js"
   },
   "dependencies": {
     "@libsql/client": "^0.15.0",

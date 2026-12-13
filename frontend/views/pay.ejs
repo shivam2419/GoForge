@@ -1,0 +1,94 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+<% const open = offer.registrationOpen;
+   const phone = s.phone1;
+   const programmeNames = PROGRAMS.map(p => p.name); %>
+<section class="page-hero">
+  <div class="wrap">
+    <p class="eyebrow" data-hero-item><a class="crumb" href="/internship">Training + internship</a></p>
+    <h1 class="h1 hero-title-sm"><span class="line"><span>Pay your fee,</span></span> <span class="line"><span><em>reserve your seat.</em></span></span></h1>
+    <p class="lede" data-hero-item>Choose your programme length and complete the fee on Razorpay's secure page. UPI, cards and netbanking all work, and Razorpay sends your receipt by email and SMS.</p>
+    <%- include('partials/batch-strip', { anchor: '#fees' }) %>
+  </div>
+</section>
+
+<section class="section section-tight" id="fees" aria-labelledby="pay-h">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow" data-reveal>Programme fee</p>
+      <h2 id="pay-h" class="h2" data-reveal>Choose your <em>programme length.</em></h2>
+      <p class="section-intro" data-reveal><%= s.fee_note %></p>
+    </div>
+    <% if (open) { %>
+    <%- include('partials/fee-pill') %>
+    <ul class="track-grid track-grid-2 pay-grid" data-reveal-group>
+      <% CAREER_TRACKS.forEach(t => { const url = PAY.urlFor(t.months); const fixed = !PAY.openAmount(t.months); %>
+      <li data-reveal>
+        <article class="track-card<%= selected === t.months ? ' is-featured' : '' %>">
+          <div class="track-top">
+            <p class="track-weeks"><strong><%= t.months %></strong> months</p>
+            <p class="track-price"><span>Programme fee</span><strong><%= inr(offer.priceOf(t)) %></strong><small><%= s.tax_note ? 'All-inclusive fee · ' + s.tax_note : 'All-inclusive fee' %></small></p>
+          </div>
+          <h3 class="track-name"><%= t.name %></h3>
+          <p class="track-who"><%= t.bestFor %></p>
+          <ul class="check-list"><% t.includes.forEach(item => { %><li><%- include('partials/icon', { name: 'check' }) %><span><%= item %></span></li><% }) %></ul>
+          <% if (url) { %>
+          <a class="btn btn-cta track-cta" href="<%= url %>" target="_blank" rel="noopener noreferrer" aria-label="Pay <%= inr(offer.priceOf(t)) %> securely for the <%= t.name %> on Razorpay">Pay <%= inr(offer.priceOf(t)) %> securely <%- include('partials/icon', { name: 'arrow' }) %></a>
+          <p class="pay-hint"><% if (fixed) { %>Opens a secure Razorpay page with the fee already filled in. Add your name, WhatsApp number and programme.<% } else { %>On the Razorpay page, enter <strong><%= inr(offer.priceOf(t)) %></strong> as the amount, then add your name, WhatsApp number and programme in the note.<% } %></p>
+          <% } else { %>
+          <a class="btn btn-cta track-cta" href="/contact" data-dialog="dlg-contact" data-fallback-form="contact">Talk to us to complete the fee <%- include('partials/icon', { name: 'arrow' }) %></a>
+          <p class="pay-hint">Call <a href="<%= telHref(phone) %>"><%= phone %></a> or write to <a href="mailto:<%= s.email %>"><%= s.email %></a>.</p>
+          <% } %>
+        </article>
+      </li>
+      <% }) %>
+    </ul>
+    <p class="pay-legal" data-reveal>By continuing you agree to our <a href="/terms">Terms</a>, <a href="/refund">Refund policy</a> and <a href="/privacy">Privacy notice</a>.</p>
+    <%- include('partials/refund-note') %>
+    <% } else { %>
+    <div class="pay-closed" data-reveal>
+      <p>Registration for the <%= BATCH_LABEL %> has closed. Write to us and we will share the next batch dates and fee.</p>
+      <div class="pay-help">
+        <a class="btn btn-cta" href="/counselling" data-dialog="dlg-counsel" data-fallback-form="counsel">Book a free counselling call <%- include('partials/icon', { name: 'arrow' }) %></a>
+        <a class="btn btn-ghost" href="mailto:<%= s.email %>">Email us</a>
+      </div>
+    </div>
+    <% } %>
+  </div>
+</section>
+
+<section class="section section-alt" aria-labelledby="how-h">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow" data-reveal>How it works</p>
+      <h2 id="how-h" class="h2" data-reveal>Three simple <em>steps.</em></h2>
+    </div>
+    <ol class="pay-steps" data-reveal-group>
+      <li data-reveal><h3>Choose your length</h3><p>Pick the <%= CAREER_TRACKS.map(t => t.name).join(' or the ') %>. The fee shown on the card is the full all-inclusive fee.</p></li>
+      <li data-reveal><h3>Pay on Razorpay</h3><p>Use UPI, card or netbanking on Razorpay's secure page, which shows GoForge Digital. Mention your programme<% if (programmeNames.length) { %>: <%= programmeNames.join(', ') %><% } %>.</p></li>
+      <li data-reveal><h3>Get your receipt and seat</h3><p>Razorpay emails and texts your receipt. Our team then confirms your seat and shares your class details by phone or WhatsApp.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="section section-tight trust-why" aria-labelledby="pt-h">
+  <div class="wrap">
+    <div class="section-head center">
+      <p class="eyebrow" data-reveal>Why you can rely on us</p>
+      <h2 id="pt-h" class="h2" data-reveal>A fee page <em>you can check.</em></h2>
+    </div>
+    <ul class="why-grid" data-reveal-group>
+      <li data-reveal><span class="service-icon"><%- include('partials/icon', { name: 'shield' }) %></span><h3>Secure Razorpay checkout</h3><p>Your card, UPI and bank details go to Razorpay only. We never see or store them.</p></li>
+      <li data-reveal><span class="service-icon"><%- include('partials/icon', { name: 'mail' }) %></span><h3>A receipt for every payment</h3><p>Razorpay sends a receipt to your email and phone as soon as the fee goes through.</p></li>
+      <li data-reveal><span class="service-icon"><%- include('partials/icon', { name: 'tag' }) %></span><h3>A written refund policy</h3><p>Clear terms before you enrol. <a href="/refund">Read the refund policy</a>.</p></li>
+      <li data-reveal><span class="service-icon"><%- include('partials/icon', { name: 'check' }) %></span><h3>MSME (Udyam) registered</h3><p>A registered business with an office in Sector 81, Faridabad. <a href="/about">About GoForge Digital</a>.</p></li>
+      <li data-reveal><span class="service-icon"><%- include('partials/icon', { name: 'key' }) %></span><h3>Verifiable certificates</h3><p>Every certificate has an ID you can <a href="/verify">verify online</a>.</p></li>
+      <li data-reveal><span class="service-icon"><%- include('partials/icon', { name: 'phone' }) %></span><h3>Help on call</h3><p>Call <a href="<%= telHref(phone) %>"><%= phone %></a> or write to <a href="mailto:<%= s.email %>"><%= s.email %></a>.</p></li>
+    </ul>
+    <div class="pay-help" data-reveal>
+      <a class="btn btn-ghost" href="/contact?service=<%= encodeURIComponent(OFFERS.demo.name) %>" data-dialog="dlg-contact" data-fallback-form="contact" data-prefill-name="service" data-prefill-value="<%= OFFERS.demo.name %>">Book a free demo class first</a>
+      <a class="btn btn-ghost" href="/internship#apply">Apply for a programme</a>
+    </div>
+  </div>
+</section>
+<%- include('partials/footer') %>

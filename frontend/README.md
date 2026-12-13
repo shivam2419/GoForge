@@ -128,6 +128,19 @@ Then `sudo certbot --nginx -d goforgedigital.com -d www.goforgedigital.com` for 
 ### Backups
 Turso: use the dashboard's point-in-time restore, or `turso db shell <db> .dump > backup.sql`. Local mode: Copy `DATA_DIR/goforge.db` regularly (for example `sqlite3 goforge.db ".backup backup.db"` from a daily cron).
 
+## Online fee payment (Razorpay)
+
+Students pay course fees on `/pay` (also linked from every programme page, the header menu, the footer and the application thank-you page). The site links to hosted Razorpay pages, so no API keys, card data or extra scripts are involved and the CSP is unchanged.
+
+**One place to set the links: Admin > Settings > Online fee payment** (stored in the `settings` table as `pay_url_default`, `pay_url_3m`, `pay_url_6m`).
+
+| Setting | Meaning |
+| --- | --- |
+| `pay_url_default` | Used for any programme length without its own link. Seeded with the live handle `https://razorpay.me/@goforgedigital` (the student types the amount). |
+| `pay_url_3m` / `pay_url_6m` | Optional Razorpay Payment Page for that length (fixed fee, collects name, phone and programme). Preferred once created. |
+
+Only `https://` links on razorpay.me, pages.razorpay.com, rzp.io or razorpay.com are accepted. Fees shown on the page come from the same fee settings as the rest of the site (`track_3m_price`, `track_6m_price`). Logic lives in `lib/payments.js` (`npm run test:payments`). Dashboard steps and the upgrade path to Checkout.js are in `docs/payments-setup.md`.
+
 ## Editing content
 
 - Phones, WhatsApp, email, the four service lines, internship lengths and fee line: **Admin > Settings**. Changes are live immediately.
