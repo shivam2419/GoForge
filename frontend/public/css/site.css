@@ -2395,3 +2395,7 @@ main:has(.tr-hero) .tr-fold-body > section { padding: 8px 0 18px; }
   body.page-pay .float-wa { display: none; }
   body:has(.sticky-cta) .float-wa { display: inline-flex; bottom: calc(104px + env(safe-area-inset-bottom)); }
 }
+
+/* Home hero: one compact line for the weekend programmes */
+.hb-weekend { margin: 10px 0 0; font-size: 14px; line-height: 1.5; color: rgba(255, 255, 255, .86); }
+.hb-weekend a { color: var(--gold); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }

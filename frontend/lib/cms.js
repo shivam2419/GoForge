@@ -293,6 +293,7 @@ async function migrate() {
   )`);
   await seed();
   await syncCohort1Content();
+  await syncCohort1TimingFaq();
 }
 
 // Cohort 1 clean-up (Dec 2026): the FAQ answers and a few settings were seeded into the database earlier, so code
@@ -316,6 +317,17 @@ async function syncCohort1Content() {
   }
   for (const [k, oldV, newV] of COHORT1_SETTING_UPDATES) stmts.push(['UPDATE settings SET value = ? WHERE key = ? AND value = ?', newV, k, oldV]);
   stmts.push(["INSERT OR IGNORE INTO seed_marks (key, done_at) VALUES ('cohort1_content_v1', strftime('%Y-%m-%dT%H:%M:%SZ','now'))"]);
+  await db.batch(stmts);
+}
+
+// Second pass: the stored "What are the batch timings?" answer kept the pre-Cohort 1 text (8 January start, weekday schedule),
+// because the first pass compared it with a partly updated copy. Match on the stale phrases instead, and only while they are present.
+async function syncCohort1TimingFaq() {
+  if (await db.get("SELECT 1 FROM seed_marks WHERE key = 'cohort1_content_v2'")) return;
+  const fresh = COHORT1_FAQ_UPDATES.find(u => u.q === 'What are the batch timings?');
+  const stmts = [];
+  if (fresh) stmts.push(["UPDATE faqs SET answer = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%SZ','now') WHERE question = 'What are the batch timings?' AND (answer LIKE '%8 January 2027%' OR answer LIKE '%Weekday schedule%')", fresh.newA]);
+  stmts.push(["INSERT OR IGNORE INTO seed_marks (key, done_at) VALUES ('cohort1_content_v2', strftime('%Y-%m-%dT%H:%M:%SZ','now'))"]);
   await db.batch(stmts);
 }
 

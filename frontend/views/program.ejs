@@ -13,6 +13,7 @@
       <a class="btn btn-ghost btn-lg" href="/counselling?program=<%= encodeURIComponent(p.name) %>" data-dialog="dlg-counsel" data-fallback-form="counsel" data-prefill-name="program" data-prefill-value="<%= p.name %>">Book a free counselling call</a>
     </div>
     <div class="prog-links" data-hero-item>
+      <% if (p.slug === 'full-stack-web-development' || p.slug === 'data-science') { %><a class="btn btn-ghost btn-sm" href="/internship/programs/<%= p.slug %>/syllabus.pdf" target="_blank" rel="noopener">Download syllabus (PDF) <%- include('partials/icon', { name: 'upright' }) %></a><% } %>
       <a class="btn btn-ghost btn-sm" href="/internship/overview.pdf" target="_blank" rel="noopener">Syllabus &amp; overview (PDF) <%- include('partials/icon', { name: 'upright' }) %></a>
       <a class="btn btn-ghost btn-sm" href="/pay">Pay fees securely <%- include('partials/icon', { name: 'arrow' }) %></a>
       <a class="btn btn-ghost btn-sm" href="/refund">Refund policy <%- include('partials/icon', { name: 'arrow' }) %></a>

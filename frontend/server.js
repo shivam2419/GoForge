@@ -801,6 +801,18 @@ app.get('/internship', async (req, res) => res.render('internship', {
 }));
 
 app.get('/internship/programs/web-developer', (req, res) => res.redirect(301, '/internship/programs/full-stack-web-development'));
+const { syllabusPdf, COURSES: SYLLABUS_COURSES } = require('./lib/syllabus-pdf');
+app.get('/internship/programs/:slug/syllabus.pdf', async (req, res, next) => {
+  try {
+    const buf = await syllabusPdf(req.params.slug);
+    if (!buf) return next();
+    res.set('Content-Type', 'application/pdf');
+    res.set('Content-Disposition', 'inline; filename="' + SYLLABUS_COURSES[req.params.slug].file + '"');
+    res.set('Cache-Control', 'public, max-age=3600');
+    res.send(buf);
+  } catch (err) { next(err); }
+});
+
 app.get('/internship/programs/:slug', async (req, res, next) => {
   const program = await cms.programBySlug(req.params.slug, getSettings());
   if (!program) return next();
