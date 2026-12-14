@@ -64,7 +64,11 @@ function buildLlmsTxt(c) {
   L.push('', '## Key pages');
   [['Training and internship', '/internship'], ['Programme overview', '/internship/overview'], ['Mentors', '/mentors'], ['FAQ', '/faq'], ['Blog', '/blog'], ['Our work', '/work'], ['About', '/about'], ['Contact', '/contact'], ['College partnerships', '/colleges'], ['Terms', '/terms'], ['Privacy', '/privacy']]
     .forEach(([n, p]) => L.push('- [' + n + '](' + u(p) + ')'));
-  L.push('', 'Last updated: ' + c.updated, '');
+  if (c.blogPosts && c.blogPosts.length) {
+    L.push('', '## Articles');
+    c.blogPosts.forEach(b => L.push('- [' + b.title + '](' + u('/blog/' + b.slug) + ') (' + b.published + '): ' + b.summary));
+  }
+  L.push('', 'Last updated: ' + (c.blogPosts && c.blogPosts.length && c.blogPosts[0].published > c.updated ? c.blogPosts[0].published : c.updated), '');
   return L.join('\n');
 }
 

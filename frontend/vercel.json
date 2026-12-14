@@ -7,6 +7,7 @@
       "config": {
         "includeFiles": [
           "assets/**",
+          "content/blog/**",
           "public/img/og/**",
           "node_modules/pdfkit/js/data/**"
         ]
