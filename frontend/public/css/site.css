@@ -2399,3 +2399,26 @@ main:has(.tr-hero) .tr-fold-body > section { padding: 8px 0 18px; }
 /* Home hero: one compact line for the weekend programmes */
 .hb-weekend { margin: 10px 0 0; font-size: 14px; line-height: 1.5; color: rgba(255, 255, 255, .86); }
 .hb-weekend a { color: var(--gold); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Blog: weekly articles (quick answer box, FAQ, programme links, related posts) */
+.post-body ol { padding-left: 20px; }
+.post-body li { margin: 0 0 6px; }
+.post-body a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: 3px; }
+.post-quick { margin: 18px 0; padding: 14px 18px; background: var(--sheet); border: 1px solid var(--line); border-left: 3px solid var(--gold); border-radius: var(--radius-sm); }
+.post-quick p { margin: 0; color: var(--ink); }
+.post-quick .post-quick-label { margin: 0 0 4px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--gold-deep); }
+.post-faq { margin-top: 28px; }
+.post-faq-item { border-top: 1px solid var(--line); padding: 12px 0; }
+.post-faq-item:last-child { border-bottom: 1px solid var(--line); }
+.post-faq-item summary { cursor: pointer; font-weight: 700; color: var(--ink); }
+.post-faq-item p { margin: 8px 0 0; }
+.post-cta { max-width: 62ch; margin: 24px 0 8px; padding: 18px 20px; background: var(--sheet); border: 1px solid var(--line); border-radius: var(--radius); }
+.post-cta p { margin: 0 0 6px; font-size: 14.5px; color: var(--ink-2); }
+.post-cta .post-cta-title { font-family: var(--serif); font-size: 22px; font-weight: 700; color: var(--ink); }
+.post-cta-links a { color: var(--ink); font-weight: 600; }
+.post-related { max-width: 62ch; margin: 18px 0 4px; }
+.post-related-title { margin: 0 0 6px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--gold-deep); }
+.post-related ul { margin: 0; padding-left: 18px; }
+.post-related li { margin: 0 0 4px; }
+.post-related a { color: var(--ink); }
+

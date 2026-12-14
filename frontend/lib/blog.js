@@ -99,4 +99,20 @@ const POSTS = [
   }
 ];
 
-module.exports = { POSTS, bySlug: slug => POSTS.find(p => p.slug === slug) };
+// Weekly articles written in Markdown (content/blog/*.md) are added after the hand-written posts above.
+const { loadMarkdownPosts, inline, plain } = require('./blog-md');
+loadMarkdownPosts().forEach(p => {
+  if (POSTS.some(x => x.slug === p.slug)) throw new Error('Duplicate blog slug: ' + p.slug);
+  POSTS.push(p);
+});
+
+// Date-gated publishing: a post is live from 00:00 IST on its 'published' date. Pages are rendered per request,
+// so a scheduled post appears on /blog, /blog/<slug>, the sitemap and llms.txt on its date with no rebuild.
+const publishMs = p => Date.parse(p.published + 'T00:00:00+05:30');
+const isLive = (p, now = Date.now()) => publishMs(p) <= now;
+const livePosts = (now = Date.now()) => POSTS.filter(p => isLive(p, now))
+  .sort((a, b) => publishMs(b) - publishMs(a) || POSTS.indexOf(a) - POSTS.indexOf(b));
+const liveBySlug = (slug, now = Date.now()) => POSTS.find(p => p.slug === slug && isLive(p, now));
+const fmtDate = iso => new Date(iso + 'T12:00:00+05:30').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' });
+
+module.exports = { POSTS, bySlug: slug => POSTS.find(p => p.slug === slug), publishMs, isLive, livePosts, liveBySlug, fmtDate, inline, plain };

@@ -13,7 +13,7 @@
     <ul class="blog-grid" data-reveal-group>
       <% POSTS.forEach(p => { %>
       <li class="blog-card" data-reveal>
-        <p class="blog-meta"><span><%= p.topic %></span><span><%= p.read %> min read</span></p>
+        <p class="blog-meta"><span><%= p.topic %></span><% if (p.published) { %><span><time datetime="<%= p.published %>"><%= fmtDate(p.published) %></time></span><% } %><span><%= p.read %> min read</span></p>
         <h3><a href="/blog/<%= p.slug %>"><%= p.title %></a></h3>
         <p><%= p.summary %></p>
         <a class="text-link" href="/blog/<%= p.slug %>" aria-label="Read: <%= p.title %>">Read <%- include('partials/icon', { name: 'arrow' }) %></a>

@@ -484,12 +484,18 @@ function courseJsonLd(p, offer, tracks = CAREER_TRACKS, batches = []) {
 function articleJsonLd(post) {
   const url = SITE_URL + '/blog/' + post.slug;
   return JSON.stringify({
-    '@context': 'https://schema.org', '@type': 'Article', headline: post.title, description: post.metaDesc || post.summary,
+    '@context': 'https://schema.org', '@type': 'BlogPosting', headline: post.title, description: post.metaDesc || post.summary,
+    ...(post.keyword ? { keywords: post.keyword } : {}), ...(post.words ? { wordCount: post.words } : {}),
     url, mainEntityOfPage: url, inLanguage: 'en-IN', image: SITE_URL + '/img/og.png',
     datePublished: post.published, dateModified: post.updated || post.published,
     author: { '@type': 'Organization', '@id': SITE_URL + '/#organization', name: BRAND.name },
     publisher: { '@type': 'Organization', '@id': SITE_URL + '/#organization', name: BRAND.name, logo: { '@type': 'ImageObject', url: SITE_URL + '/img/gf-512.png' } }
   }).replace(/</g, '\\u003c');
+}
+function postFaqJsonLd(post) {
+  if (!post.faqs || !post.faqs.length) return null;
+  return JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage',
+    mainEntity: post.faqs.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: blog.plain(f.a) } })) }).replace(/</g, '\u003c');
 }
 function faqJsonLd(faqList = visibleFaq(batch.nowMs())) {
   const entities = faqList.flatMap(group => group.items.map(item => ({
@@ -862,15 +868,20 @@ app.get('/mentors', async (req, res) => res.render('mentors', {
     { seoTitle: 'Mentors for Training & Internship | GoForge Digital', crumbs: [['Home', '/'], ['Training & internship', '/internship'], ['Mentors', '/mentors']] })
 }));
 app.get('/blog', (req, res) => res.render('blog', {
-  POSTS: blog.POSTS,
+  POSTS: blog.livePosts(batch.nowMs()), fmtDate: blog.fmtDate,
   ...pageMeta(req, 'Blog', 'Short, practical guides for students and colleges: Git basics, verifiable internship letters, and how to choose the right programme or track at GoForge Digital.',
     { seoTitle: 'Blog: Guides for Students and Colleges | GoForge Digital' })
 }));
 app.get('/blog/:slug', (req, res, next) => {
-  const post = blog.bySlug(req.params.slug);
+  // Scheduled posts stay hidden (404) until 00:00 IST on their publish date.
+  const now = batch.nowMs();
+  const post = blog.liveBySlug(req.params.slug, now);
   if (!post) return next();
   res.render('post', {
-    post,
+    post, fmtDate: blog.fmtDate,
+    inline: text => blog.inline(text, href => !href.startsWith('/blog/') || !!blog.liveBySlug(href.slice(6).split(/[?#]/)[0], now)),
+    related: blog.livePosts(now).filter(x => x.slug !== post.slug).slice(0, 3),
+    jsonld: postFaqJsonLd(post),
     ...pageMeta(req, post.title, post.metaDesc || post.summary, { seoTitle: post.seoTitle || fitText(post.title + ' | GoForge Digital', 60, post.title + ' | GoForge', post.title), articleLd: articleJsonLd(post), crumbs: [['Home', '/'], ['Blog', '/blog'], [post.title, '/blog/' + post.slug]] })
   });
 });
@@ -965,7 +976,8 @@ app.get('/llms.txt', (req, res) => {
     siteUrl: SITE_URL, brand: BRAND, email: s.email, phone1: s.phone1, phone2: s.phone2, updated: LLMS_UPDATED, batchSummary: L.BATCH_SUMMARY,
     services: SERVICE_PAGES.map(x => ({ name: x.name, slug: x.slug, desc: x.desc })),
     programs: L.PROGRAMS.map(p => ({ name: p.name, slug: p.slug, summary: p.summary })),
-    tracks: L.CAREER_TRACKS.map(t => ({ name: t.name, fee: batch.inr(t.price) + ' all-inclusive fee' }))
+    tracks: L.CAREER_TRACKS.map(t => ({ name: t.name, fee: batch.inr(t.price) + ' all-inclusive fee' })),
+    blogPosts: blog.livePosts(batch.nowMs()).map(b => ({ title: b.title, slug: b.slug, published: b.published, summary: b.summary }))
   }));
 });
 // Priorities put the business pages first. lastmod is the date the page content last changed
@@ -980,11 +992,13 @@ app.get('/sitemap.xml', (req, res) => {
   const pages = [['/', '1.0'], ['/services', '0.9']]
     .concat(SERVICE_PAGES.map(item => ['/services/' + item.slug, '0.9']))
     .concat([['/work', '0.8'], ['/work/vaishnavi-associates', '0.6'], ['/about', '0.7'], ['/contact', '0.7'], ['/counselling', '0.7'], ['/mentors', '0.5'], ['/blog', '0.5'], ['/internship', '0.6'], ['/colleges', '0.6'], ['/faq', '0.5'], ['/verify', '0.5'], ['/internship/overview', '0.4'], ['/pay', '0.5']])
-    .concat(blog.POSTS.map(item => ['/blog/' + item.slug, '0.4']))
+    .concat(blog.livePosts(batch.nowMs()).map(item => ['/blog/' + item.slug, item.source === 'md' ? '0.6' : '0.4']))
     .concat(res.locals.PROGRAMS.map(item => ['/internship/programs/' + item.slug, '0.5']))
     .concat(res.locals.offer.webinar ? [['/webinar', '0.6']] : [])
     .concat([['/privacy', '0.3'], ['/terms', '0.3'], ['/refund', '0.3']]);
-  res.type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map(([p, pr]) => `  <url><loc>${SITE_URL}${p}</loc><lastmod>${PAGE_UPDATED[p] || (p.startsWith('/blog/') ? blogDate(p) : SITE_UPDATED)}</lastmod><priority>${pr}</priority></url>`).join('\n')}\n</urlset>\n`);
+  const newestPost = blog.livePosts(batch.nowMs())[0];
+  const lastmodFor = p => PAGE_UPDATED[p] || (p.startsWith('/blog/') ? blogDate(p) : p === '/blog' && newestPost && newestPost.published > SITE_UPDATED ? newestPost.published : SITE_UPDATED);
+  res.type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map(([p, pr]) => `  <url><loc>${SITE_URL}${p}</loc><lastmod>${lastmodFor(p)}</lastmod><priority>${pr}</priority></url>`).join('\n')}\n</urlset>\n`);
 });
 app.get('/js/analytics.js', (req, res) => {
   if (!GA_ID) return res.status(404).type('text').send('');
