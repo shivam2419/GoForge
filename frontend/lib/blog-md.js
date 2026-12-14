@@ -50,7 +50,8 @@ function parseFile(raw, file) {
 }
 
 function loadMarkdownPosts(dir = DIR) {
-  if (!fs.existsSync(dir)) return [];
+  // Fail loudly if the folder is missing from a deploy (vercel.json includeFiles must list content/blog/**).
+  if (!fs.existsSync(dir)) throw new Error('Blog content folder missing: ' + dir);
   return fs.readdirSync(dir).filter(f => f.endsWith('.md')).sort()
     .map(f => parseFile(fs.readFileSync(path.join(dir, f), 'utf8'), f));
 }
