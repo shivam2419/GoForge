@@ -521,6 +521,9 @@ const loginLimiter = rateLimit({
 });
 
 // ---------- public pages ----------
+// Compact "Helpful guides" block for internal links to published blog posts (date-gated like /blog).
+app.use((req, res, next) => { res.locals.guidesFor = key => blog.guidesFor(key, batch.nowMs(), 3); res.locals.blogDate = blog.fmtDate; next(); });
+
 app.get('/', async (req, res) => {
   const t = await trustData();
   // Show the 100+/150+/98%/10+ stats block on the home page only.

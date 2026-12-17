@@ -43,6 +43,31 @@ async function get(port, p) {
   throw new Error('server did not start');
 }
 
+
+// "Helpful guides" blocks on home, /internship and programme pages: published posts only, relevant posts first.
+const blockOf = html => { const m = html.match(/<section class="section section-tight helpful-guides[\s\S]*?<\/section>/); return m ? m[0] : ''; };
+const blockLinks = html => [...blockOf(html).matchAll(/href="\/blog\/([a-z0-9-]+)"/g)].map(x => x[1]);
+const GUIDE_PAGES = ['/', '/internship'].concat(['full-stack-web-development', 'data-science', 'software-engineering', 'ai-ml-engineer', 'data-analyst', 'business-analyst', 'digital-marketing'].map(s => '/internship/programs/' + s));
+async function checkGuides(port, nowIso) {
+  const now = ist(nowIso);
+  const live = new Set(blog.livePosts(now).map(p => p.slug));
+  const future = blog.POSTS.filter(p => !live.has(p.slug)).map(p => p.slug);
+  for (const page of GUIDE_PAGES) {
+    const r = await get(port, page);
+    assert.strictEqual(r.status, 200, page + ' loads');
+    const links = blockLinks(r.text);
+    assert.ok(links.length >= 1 && links.length <= 3, page + ' shows 1 to 3 guides');
+    links.forEach(s => assert.ok(live.has(s), page + ' links only published posts (' + s + ')'));
+    future.forEach(s => assert.ok(!links.includes(s), page + ' hides scheduled post ' + s));
+    assert.ok(blockOf(r.text).includes('href="/blog">See all guides'), page + ' ends with See all guides');
+  }
+  const ds = blockLinks((await get(port, '/internship/programs/data-science')).text);
+  if (live.has('data-science-course-in-faridabad-guide')) assert.strictEqual(ds[0], 'data-science-course-in-faridabad-guide', 'data science page leads with its guide');
+  const fs = blockLinks((await get(port, '/internship/programs/full-stack-web-development')).text);
+  if (live.has('full-stack-developer-course-faridabad')) assert.strictEqual(fs[0], 'full-stack-developer-course-faridabad', 'full stack page leads with its guide');
+  return { future, fs, ds };
+}
+
 (async () => {
   const sorted = md.slice().sort((a, b) => blog.publishMs(a) - blog.publishMs(b));
   const [p1, p2] = sorted;
@@ -72,11 +97,26 @@ async function get(port, p) {
   try {
     assert.strictEqual((await get(port + 1, '/blog/' + p1.slug)).status, 200, 'post 1 live exactly at midnight IST');
   } finally { child.kill(); }
+  // Helpful guides blocks: 21 Dec 23:59:59 IST hides the 22 Dec post; 22 Dec 00:00:00 IST shows it first on the Full Stack page.
+  child = run('2026-12-21T23:59:59+05:30', port + 3);
+  try {
+    const g = await checkGuides(port + 3, '2026-12-21T23:59:59');
+    assert.ok(!g.fs.includes('full-stack-developer-course-faridabad'), '22 Dec post hidden one second before midnight IST');
+    console.log('PASS 2026-12-21 23:59:59 IST: Helpful guides on 9 pages show only published posts; 22 Dec post hidden');
+  } finally { child.kill(); }
+  child = run('2026-12-22T00:00:00+05:30', port + 4);
+  try {
+    const g = await checkGuides(port + 4, '2026-12-22T00:00:00');
+    assert.ok(g.fs.includes('full-stack-developer-course-faridabad'), '22 Dec post shown at midnight IST');
+    console.log('PASS 2026-12-22 00:00:00 IST: 22 Dec post appears in Helpful guides');
+  } finally { child.kill(); }
   child = run(last.published + 'T00:00:01+05:30', port + 2);
   try {
     const index = await get(port + 2, '/blog');
     sorted.forEach(p => assert.ok(index.text.includes('/blog/' + p.slug), p.slug + ' live after its date'));
     console.log('PASS ' + last.published + ': all ' + sorted.length + ' weekly posts live');
+    await checkGuides(port + 2, last.published + 'T00:00:01');
+    console.log('PASS Helpful guides after the last post: relevant posts first, all links published');
   } finally { child.kill(); }
   console.log('blog schedule: all checks passed');
 })().catch(e => { console.error('FAIL', e.message); process.exit(1); });

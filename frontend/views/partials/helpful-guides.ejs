@@ -1,0 +1,24 @@
+<%# Compact "Helpful guides" block: up to 3 published blog posts, most relevant first, then "See all guides". %>
+<% const hgPosts = guidesFor(hgKey); const hgId = 'hg-' + hgKey; %>
+<% if (hgPosts.length) { %>
+<section class="section section-tight helpful-guides<%= typeof hgAlt !== 'undefined' && hgAlt ? ' section-alt' : '' %>" aria-labelledby="<%= hgId %>">
+  <div class="wrap">
+    <div class="hg-head">
+      <div>
+        <p class="eyebrow">From our blog</p>
+        <h2 id="<%= hgId %>" class="h3 hg-title">Helpful <em>guides</em></h2>
+      </div>
+      <a class="text-link hg-all" href="/blog">See all guides <%- include('icon', { name: 'arrow' }) %></a>
+    </div>
+    <ul class="blog-grid hg-grid">
+      <% hgPosts.forEach(g => { %>
+      <li class="blog-card hg-card">
+        <p class="blog-meta"><span><%= g.topic %></span><% if (g.published) { %><span><time datetime="<%= g.published %>"><%= blogDate(g.published) %></time></span><% } %><span><%= g.read %> min read</span></p>
+        <h3><a href="/blog/<%= g.slug %>"><%= g.title %></a></h3>
+        <p><%= g.summary %></p>
+      </li>
+      <% }) %>
+    </ul>
+  </div>
+</section>
+<% } %>

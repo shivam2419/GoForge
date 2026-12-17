@@ -2422,3 +2422,13 @@ main:has(.tr-hero) .tr-fold-body > section { padding: 8px 0 18px; }
 .post-related li { margin: 0 0 4px; }
 .post-related a { color: var(--ink); }
 
+
+/* "Helpful guides" block (home, /internship, programme pages): compact, equal-size blog cards */
+.helpful-guides .hg-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 16px; margin-bottom: 16px; }
+.helpful-guides .hg-title { margin: 4px 0 0; }
+.helpful-guides .hg-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; }
+.helpful-guides .hg-card { height: 100%; padding: 18px 20px; }
+.helpful-guides .hg-card h3 { font-size: 20px; }
+.helpful-guides .hg-card h3 a:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+@media (max-width: 960px) { .helpful-guides .hg-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .helpful-guides .hg-grid { grid-template-columns: minmax(0, 1fr); } .helpful-guides .hg-card { padding: 16px; } }

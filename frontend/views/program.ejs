@@ -130,6 +130,8 @@
 <% if (otherPrograms.length) { %>
 <section class="section section-tight" aria-label="Other programmes"><div class="wrap"><p class="more-programs"><strong>Explore other programmes:</strong> <%- otherPrograms.map(x => '<a href="/internship/programs/' + x.slug + '">' + x.name.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</a>').join(' · ') %> · <a href="/internship">All training + internship options</a></p></div></section>
 <% } %>
+<%- include('partials/helpful-guides', { hgKey: p.slug, hgAlt: true }) %>
+
 <section class="section" id="apply" aria-labelledby="apply-h">
   <div class="wrap split split-form">
     <div>

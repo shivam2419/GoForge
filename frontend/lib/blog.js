@@ -115,4 +115,26 @@ const livePosts = (now = Date.now()) => POSTS.filter(p => isLive(p, now))
 const liveBySlug = (slug, now = Date.now()) => POSTS.find(p => p.slug === slug && isLive(p, now));
 const fmtDate = iso => new Date(iso + 'T12:00:00+05:30').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' });
 
-module.exports = { POSTS, bySlug: slug => POSTS.find(p => p.slug === slug), publishMs, isLive, livePosts, liveBySlug, fmtDate, inline, plain };
+// "Helpful guides" blocks (home, /internship, programme pages). Keys: 'home', 'internship' or a programme slug.
+// Each list names the most relevant posts first; only published posts are used, and the list is filled up to
+// 'limit' with the latest published posts. Scheduled posts never appear (same IST-midnight gate as /blog).
+const GUIDE_PICKS = {
+  home: [],
+  internship: ['internship-for-btech-students-faridabad', 'what-a-verifiable-internship-letter-includes', 'choosing-a-track-full-stack-data-science-business-analyst', 'how-to-get-internship-in-2nd-year-btech'],
+  'full-stack-web-development': ['full-stack-developer-course-faridabad', 'three-git-commands-to-learn-first', 'full-stack-vs-data-science-for-freshers', 'github-portfolio-projects-for-freshers'],
+  'data-science': ['data-science-course-in-faridabad-guide', 'python-course-faridabad-beginner-roadmap', 'data-analyst-vs-data-scientist-freshers', 'full-stack-vs-data-science-for-freshers'],
+  'ai-ml-engineer': ['ai-ml-course-faridabad-what-to-learn-first', 'python-course-faridabad-beginner-roadmap', 'data-science-course-in-faridabad-guide'],
+  'data-analyst': ['data-analyst-vs-data-scientist-freshers', 'data-science-course-in-faridabad-guide', 'python-course-faridabad-beginner-roadmap'],
+  'software-engineering': ['three-git-commands-to-learn-first', 'github-portfolio-projects-for-freshers', 'full-stack-developer-course-faridabad'],
+  'business-analyst': ['choosing-a-track-full-stack-data-science-business-analyst', 'data-analyst-vs-data-scientist-freshers', '3-month-or-6-month-programme-how-to-choose'],
+  'digital-marketing': ['github-portfolio-projects-for-freshers', 'weekend-coding-classes-faridabad', 'live-online-vs-recorded-coding-course']
+};
+function guidesFor(key, now = Date.now(), limit = 3) {
+  const live = livePosts(now);
+  const picks = (GUIDE_PICKS[key] || []).map(slug => live.find(p => p.slug === slug)).filter(Boolean);
+  const out = picks.slice();
+  live.forEach(p => { if (out.length < limit && !out.includes(p)) out.push(p); });
+  return out.slice(0, limit);
+}
+
+module.exports = { POSTS, bySlug: slug => POSTS.find(p => p.slug === slug), publishMs, isLive, livePosts, liveBySlug, fmtDate, inline, plain, guidesFor, GUIDE_PICKS };
